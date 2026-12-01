@@ -1,64 +1,67 @@
 <map id="easynav_common/include/easynav_common/Singleton.hpp" name="easynav_common/include/easynav_common/Singleton.hpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="2424,5,2636,46"/>
-<area shape="rect" id="Node000002" href="$RTTFBuffer_8hpp.html" title=" " alt="" coords="1236,94,1461,135"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2408,39,1462,107,1461,102,2408,33"/>
-<area shape="rect" id="Node000024" href="$RobotGeometry_8hpp.html" title="RobotGeometryRegistry, which shares the robot&#39;s geometry, and get_robot_geometry()." alt="" coords="2708,94,2956,135"/>
-<area shape="poly" id="edge29_Node000001_Node000024" title=" " alt="" coords="2614,48,2764,91,2763,96,2612,53"/>
-<area shape="rect" id="Node000027" href="$YTSession_8hpp.html" title=" " alt="" coords="2418,94,2641,135"/>
-<area shape="poly" id="edge33_Node000001_Node000027" title=" " alt="" coords="2532,62,2532,94,2527,94,2527,62"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="2458,5,2670,46"/>
+<area shape="rect" id="Node000002" href="$RTTFBuffer_8hpp.html" title=" " alt="" coords="1261,94,1486,135"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2443,38,1487,108,1486,102,2442,33"/>
+<area shape="rect" id="Node000025" href="$RobotGeometry_8hpp.html" title="RobotGeometryRegistry, which shares the robot&#39;s geometry, and get_robot_geometry()." alt="" coords="2708,94,2956,135"/>
+<area shape="poly" id="edge31_Node000001_Node000025" title=" " alt="" coords="2641,49,2772,91,2771,96,2639,54"/>
+<area shape="rect" id="Node000028" href="$YTSession_8hpp.html" title=" " alt="" coords="2453,94,2676,135"/>
+<area shape="poly" id="edge35_Node000001_Node000028" title=" " alt="" coords="2567,62,2567,94,2562,94,2562,62"/>
 <area shape="rect" id="Node000003" href="$rttfbuffer__tests_8cpp.html" title=" " alt="" coords="1649,190,1808,231"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1453,136,1637,180,1662,187,1661,192,1636,185,1452,141"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1468,136,1637,180,1662,187,1660,192,1636,185,1467,141"/>
 <area shape="rect" id="Node000004" href="$ControllerNode_8cpp.html" title="Implementation of the ControllerNode class." alt="" coords="1832,183,1987,238"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="1477,126,1641,148,1821,180,1832,183,1831,188,1820,185,1640,153,1476,131"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="1502,127,1655,149,1821,180,1832,183,1831,188,1820,185,1654,154,1501,133"/>
 <area shape="rect" id="Node000005" href="$DummyController_8cpp.html" title="Implementation of the DummyController class." alt="" coords="2012,183,2167,238"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="1477,119,1720,140,1861,157,2000,180,2012,183,2011,188,1998,185,1860,162,1720,145,1477,125"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="1502,120,1735,141,1868,158,2000,180,2012,183,2011,188,1998,185,1867,163,1734,146,1502,125"/>
 <area shape="rect" id="Node000006" href="$FaultyController_8cpp.html" title="Implementation of the FaultyController class." alt="" coords="2191,183,2415,238"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="1476,118,1797,138,1988,156,2179,180,2191,182,2191,187,2179,185,1988,161,1796,144,1476,123"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="1502,119,1811,139,1996,157,2179,180,2191,182,2191,187,2179,185,1995,162,1811,145,1502,124"/>
 <area shape="rect" id="Node000007" href="$DummyLocalizer_8cpp.html" title="Implementation of the DummyLocalizer class." alt="" coords="5,190,257,231"/>
-<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="1220,121,1034,127,797,139,533,158,269,185,225,192,224,187,268,180,533,152,797,134,1034,122,1220,116"/>
-<area shape="rect" id="Node000008" href="$FaultyLocalizer_8cpp.html" title="Implementation of the FaultyLocalizer class." alt="" coords="281,183,472,238"/>
-<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="1220,122,1070,128,886,140,685,159,485,185,473,187,472,182,484,180,685,153,886,135,1070,123,1220,116"/>
-<area shape="rect" id="Node000009" href="$DummyPlanner_8cpp.html" title="Implementation of the DummyPlanner class." alt="" coords="496,190,734,231"/>
-<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="1221,129,999,152,746,185,707,192,706,187,745,180,998,147,1220,124"/>
-<area shape="rect" id="Node000010" href="$FaultyPlanner_8cpp.html" title="Implementation of the FaultyPlanner class." alt="" coords="758,183,941,238"/>
-<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="1221,138,961,185,943,189,941,184,960,180,1220,133"/>
-<area shape="rect" id="Node000011" href="$PointPerception_8hpp.html" title="Defines data structures and utilities for representing and processing point&#45;based sensor perceptions." alt="" coords="1067,183,1235,238"/>
-<area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="1294,144,1209,185,1207,180,1292,139"/>
-<area shape="rect" id="Node000012" href="$SensorsNode_8cpp.html" title="Implementation of the SensorsNode class." alt="" coords="1713,294,1946,334"/>
-<area shape="poly" id="edge21_Node000002_Node000012" title=" " alt="" coords="1358,149,1375,195,1389,218,1407,236,1445,260,1479,274,1511,280,1544,281,1614,277,1655,278,1701,284,1737,291,1736,296,1700,289,1654,283,1614,283,1544,286,1511,285,1477,279,1442,265,1404,240,1385,221,1370,198,1353,151"/>
-<area shape="rect" id="Node000013" href="$PointPerception_8cpp.html" title=" " alt="" coords="193,286,354,342"/>
-<area shape="poly" id="edge22_Node000002_Node000013" title=" " alt="" coords="1221,121,1166,128,1108,141,1052,159,999,185,985,198,978,212,971,227,955,241,901,260,832,271,751,277,665,279,497,280,425,283,367,289,355,291,354,286,367,284,424,277,497,275,665,274,751,272,831,266,900,255,952,236,966,224,974,210,981,195,996,180,1050,154,1107,135,1165,123,1220,116"/>
-<area shape="rect" id="Node000015" href="$perceptions__tests_8cpp.html" title=" " alt="" coords="379,294,534,334"/>
-<area shape="poly" id="edge23_Node000002_Node000015" title=" " alt="" coords="1221,132,1137,152,1096,167,1056,185,1039,198,1029,213,1018,228,999,241,935,266,878,279,827,283,777,282,674,277,615,279,546,289,518,296,516,291,545,284,614,274,674,272,777,277,826,278,877,274,933,261,996,236,1014,224,1025,210,1035,195,1054,180,1094,162,1136,147,1220,127"/>
-<area shape="rect" id="Node000017" href="$pointperceptionsops__tests_8cpp.html" title=" " alt="" coords="1343,286,1498,342"/>
-<area shape="poly" id="edge24_Node000002_Node000017" title=" " alt="" coords="1325,149,1313,169,1304,192,1301,215,1307,237,1328,263,1356,284,1353,288,1324,267,1302,240,1295,216,1298,191,1308,167,1320,146"/>
-<area shape="rect" id="Node000020" href="$sensors__node__tests_8cpp.html" title=" " alt="" coords="1522,294,1689,334"/>
-<area shape="poly" id="edge25_Node000002_Node000020" title=" " alt="" coords="1343,150,1342,195,1346,217,1357,236,1420,257,1537,291,1536,296,1418,262,1353,240,1341,219,1336,195,1338,150"/>
-<area shape="rect" id="Node000021" href="$SystemNode_8cpp.html" title="Implementation of the SystemNode class." alt="" coords="2281,294,2506,334"/>
-<area shape="poly" id="edge26_Node000002_Node000021" title=" " alt="" coords="1376,145,1406,181,1426,213,1435,225,1451,236,1486,243,1561,252,1788,271,2281,304,2280,309,1787,277,1560,258,1485,249,1449,241,1432,229,1422,216,1402,184,1372,148"/>
-<area shape="rect" id="Node000022" href="$system__main_8cpp.html" title=" " alt="" coords="2438,190,2578,231"/>
-<area shape="poly" id="edge27_Node000002_Node000022" title=" " alt="" coords="1476,117,1977,139,2238,157,2345,168,2428,180,2455,187,2454,192,2426,185,2345,173,2237,162,1976,144,1476,122"/>
-<area shape="rect" id="Node000023" href="$system__tfinfo__tests_8cpp.html" title=" " alt="" coords="1462,190,1624,231"/>
-<area shape="poly" id="edge28_Node000002_Node000023" title=" " alt="" coords="1404,139,1503,187,1501,192,1401,144"/>
-<area shape="poly" id="edge11_Node000011_Node000012" title=" " alt="" coords="1250,222,1701,284,1738,291,1737,296,1700,289,1250,228"/>
-<area shape="poly" id="edge12_Node000011_Node000013" title=" " alt="" coords="1052,233,998,241,902,251,820,256,682,260,543,266,462,274,367,289,355,291,354,286,367,284,462,269,543,260,681,254,820,251,902,246,997,236,1052,228"/>
-<area shape="rect" id="Node000014" href="$perception__handlers__tests_8cpp.html" title="The perception handlers other than points (IMU, GNSS, odometry, detections, image): they reject wrong..." alt="" coords="983,286,1138,342"/>
-<area shape="poly" id="edge13_Node000011_Node000014" title=" " alt="" coords="1118,252,1087,287,1083,284,1114,249"/>
-<area shape="poly" id="edge14_Node000011_Node000015" title=" " alt="" coords="1053,240,1049,241,973,252,908,259,797,264,686,269,622,276,546,289,517,296,516,291,545,284,621,271,686,264,797,258,907,254,972,247,1048,236,1052,235"/>
-<area shape="rect" id="Node000016" href="$plugin__tests_8cpp.html" title="Tests that verify the pluginlib plugin registration, loading, and correctness of all built&#45;in Percept..." alt="" coords="1163,294,1318,334"/>
-<area shape="poly" id="edge15_Node000011_Node000016" title=" " alt="" coords="1187,249,1225,292,1221,295,1183,252"/>
-<area shape="poly" id="edge16_Node000011_Node000017" title=" " alt="" coords="1238,242,1349,283,1347,288,1236,247"/>
-<area shape="rect" id="Node000018" href="$sensors__data__age__tests_8cpp.html" title="SensorsNode: perceptions older than &quot;forget_time&quot; are invalidated and reported." alt="" coords="558,294,749,334"/>
-<area shape="poly" id="edge17_Node000011_Node000018" title=" " alt="" coords="1053,240,1049,241,968,256,905,265,761,289,730,296,729,291,760,284,904,260,967,251,1048,236,1052,235"/>
-<area shape="rect" id="Node000019" href="$sensors__lifecycle__tests_8cpp.html" title=" " alt="" coords="773,294,958,334"/>
-<area shape="poly" id="edge18_Node000011_Node000019" title=" " alt="" coords="1062,246,922,296,920,291,1060,241"/>
-<area shape="poly" id="edge19_Node000011_Node000020" title=" " alt="" coords="1251,228,1510,284,1537,291,1536,296,1509,289,1249,233"/>
-<area shape="poly" id="edge20_Node000011_Node000021" title=" " alt="" coords="1250,220,1406,236,1893,275,2281,303,2280,308,1893,281,1405,241,1250,225"/>
-<area shape="poly" id="edge31_Node000024_Node000021" title=" " alt="" coords="2844,149,2848,195,2842,219,2830,240,2809,257,2778,271,2696,292,2600,305,2507,312,2507,307,2599,299,2695,286,2776,266,2806,252,2826,237,2837,217,2842,195,2839,150"/>
-<area shape="rect" id="Node000025" href="$robot__geometry__tests_8cpp.html" title="Tests for get_robot_geometry(): the system&#39;s geometry and deprecated parameters." alt="" coords="2890,190,3065,231"/>
-<area shape="poly" id="edge30_Node000024_Node000025" title=" " alt="" coords="2877,141,2949,187,2946,192,2874,145"/>
-<area shape="rect" id="Node000026" href="$system__robot__geometry__tests_8cpp.html" title="SystemNode shares &quot;robot_geometry.*&quot; with every component before they configure." alt="" coords="2653,183,2817,238"/>
-<area shape="poly" id="edge32_Node000024_Node000026" title=" " alt="" coords="2803,148,2765,184,2761,180,2799,144"/>
-<area shape="poly" id="edge34_Node000027_Node000021" title=" " alt="" coords="2568,144,2582,161,2593,182,2602,211,2601,225,2593,240,2576,260,2555,276,2508,298,2506,293,2552,271,2572,256,2589,237,2596,224,2597,212,2589,184,2578,164,2564,147"/>
-<area shape="poly" id="edge35_Node000027_Node000022" title=" " alt="" coords="2524,150,2515,190,2510,189,2519,149"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="1246,121,1056,128,814,139,545,158,275,185,229,192,228,187,275,180,545,153,814,134,1056,122,1245,116"/>
+<area shape="rect" id="Node000008" href="$FaultyLocalizer_8cpp.html" title="Implementation of the FaultyLocalizer class." alt="" coords="331,183,523,238"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="1245,122,922,141,728,159,535,185,523,187,522,182,535,180,728,154,922,136,1245,117"/>
+<area shape="rect" id="Node000009" href="$DummyPlanner_8cpp.html" title="Implementation of the DummyPlanner class." alt="" coords="546,190,785,231"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="1246,130,1035,153,797,185,758,192,757,187,796,180,1034,148,1245,125"/>
+<area shape="rect" id="Node000010" href="$FaultyPlanner_8cpp.html" title="Implementation of the FaultyPlanner class." alt="" coords="809,183,992,238"/>
+<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="1246,140,1012,185,993,189,992,184,1010,180,1245,135"/>
+<area shape="rect" id="Node000011" href="$PointPerception_8hpp.html" title="Defines data structures and utilities for representing and processing point&#45;based sensor perceptions." alt="" coords="1169,183,1336,238"/>
+<area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="1338,146,1289,184,1286,180,1335,142"/>
+<area shape="rect" id="Node000012" href="$SensorsNode_8cpp.html" title="Implementation of the SensorsNode class." alt="" coords="220,294,453,334"/>
+<area shape="poly" id="edge22_Node000002_Node000012" title=" " alt="" coords="1245,122,989,131,691,144,439,162,357,173,332,179,321,185,313,196,309,209,309,238,317,268,328,293,323,295,312,269,304,239,303,208,308,194,317,181,331,174,356,168,438,157,691,139,989,125,1245,117"/>
+<area shape="rect" id="Node000013" href="$PointPerception_8cpp.html" title=" " alt="" coords="520,286,681,342"/>
+<area shape="poly" id="edge23_Node000002_Node000013" title=" " alt="" coords="1246,124,1197,132,1146,144,1096,161,1050,185,1036,198,1029,212,1021,227,1006,241,963,262,925,274,889,279,855,280,783,279,742,281,694,289,682,292,681,287,693,284,741,276,783,273,855,275,889,274,923,269,961,257,1003,236,1017,224,1024,210,1032,195,1047,180,1094,156,1145,139,1196,127,1245,119"/>
+<area shape="rect" id="Node000015" href="$perceptions__tests_8cpp.html" title=" " alt="" coords="705,294,861,334"/>
+<area shape="poly" id="edge24_Node000002_Node000015" title=" " alt="" coords="1247,133,1172,153,1135,167,1100,185,1085,198,1076,212,1066,226,1050,241,1004,263,965,273,924,278,874,289,851,296,849,291,873,284,924,273,964,267,1002,258,1047,236,1062,223,1071,209,1081,194,1098,180,1133,162,1170,148,1245,128"/>
+<area shape="rect" id="Node000017" href="$point__perception__trigger__tests_8cpp.html" title="PointPerception sets new_data only when the visible perception changes: reads (integrate_pending_perc..." alt="" coords="885,286,1049,342"/>
+<area shape="poly" id="edge25_Node000002_Node000017" title=" " alt="" coords="1262,142,1209,160,1158,185,1140,198,1129,211,1118,225,1101,240,1024,288,1021,283,1097,236,1114,221,1125,208,1137,194,1155,180,1207,155,1261,137"/>
+<area shape="rect" id="Node000018" href="$pointperceptionsops__tests_8cpp.html" title=" " alt="" coords="1857,286,2013,342"/>
+<area shape="poly" id="edge26_Node000002_Node000018" title=" " alt="" coords="1375,150,1383,196,1392,218,1407,236,1443,256,1492,268,1552,274,1617,277,1746,277,1801,279,1845,284,1858,287,1857,292,1844,289,1801,284,1746,282,1617,282,1552,279,1492,273,1441,260,1404,240,1388,221,1378,198,1370,151"/>
+<area shape="rect" id="Node000021" href="$sensors__node__tests_8cpp.html" title=" " alt="" coords="2037,294,2204,334"/>
+<area shape="poly" id="edge27_Node000002_Node000021" title=" " alt="" coords="1392,147,1422,200,1437,223,1451,236,1474,247,1501,256,1568,268,1646,274,1731,276,1897,276,1968,278,2025,284,2056,291,2055,296,2024,289,1968,283,1897,281,1731,282,1646,280,1567,274,1500,261,1472,252,1448,241,1433,226,1417,203,1387,150"/>
+<area shape="rect" id="Node000022" href="$SystemNode_8cpp.html" title="Implementation of the SystemNode class." alt="" coords="2448,294,2673,334"/>
+<area shape="poly" id="edge28_Node000002_Node000022" title=" " alt="" coords="1502,116,1746,123,2033,136,2285,154,2375,166,2428,180,2446,192,2457,205,2480,237,2539,291,2536,295,2476,240,2453,209,2443,196,2426,185,2374,172,2285,160,2032,141,1746,128,1502,121"/>
+<area shape="rect" id="Node000023" href="$system__main_8cpp.html" title=" " alt="" coords="2490,190,2630,231"/>
+<area shape="poly" id="edge29_Node000002_Node000023" title=" " alt="" coords="1502,117,2011,140,2278,158,2387,168,2471,180,2502,187,2501,192,2471,185,2387,174,2277,163,2011,145,1502,122"/>
+<area shape="rect" id="Node000024" href="$system__tfinfo__tests_8cpp.html" title=" " alt="" coords="1462,190,1624,231"/>
+<area shape="poly" id="edge30_Node000002_Node000024" title=" " alt="" coords="1424,140,1509,187,1506,192,1421,145"/>
+<area shape="poly" id="edge11_Node000011_Node000012" title=" " alt="" coords="1154,225,1005,241,756,263,507,289,454,296,453,291,507,284,755,258,1004,236,1153,220"/>
+<area shape="poly" id="edge12_Node000011_Node000013" title=" " alt="" coords="1154,227,694,289,682,292,681,286,693,284,1153,222"/>
+<area shape="rect" id="Node000014" href="$perception__handlers__tests_8cpp.html" title="The perception handlers other than points (IMU, GNSS, odometry, detections, image): they reject wrong..." alt="" coords="1497,286,1653,342"/>
+<area shape="poly" id="edge13_Node000011_Node000014" title=" " alt="" coords="1351,240,1498,286,1496,291,1350,245"/>
+<area shape="poly" id="edge14_Node000011_Node000015" title=" " alt="" coords="1154,231,1020,257,874,289,848,296,847,291,873,284,1019,252,1153,226"/>
+<area shape="rect" id="Node000016" href="$plugin__tests_8cpp.html" title="Tests that verify the pluginlib plugin registration, loading, and correctness of all built&#45;in Percept..." alt="" coords="1677,294,1833,334"/>
+<area shape="poly" id="edge15_Node000011_Node000016" title=" " alt="" coords="1351,235,1356,236,1442,251,1510,259,1578,267,1665,284,1693,291,1691,296,1664,289,1577,273,1510,264,1441,256,1354,241,1350,240"/>
+<area shape="poly" id="edge16_Node000011_Node000017" title=" " alt="" coords="1163,246,1045,288,1043,283,1161,241"/>
+<area shape="poly" id="edge17_Node000011_Node000018" title=" " alt="" coords="1351,235,1355,236,1492,253,1600,258,1708,264,1845,284,1858,286,1857,292,1844,289,1707,269,1600,264,1492,259,1355,241,1350,240"/>
+<area shape="rect" id="Node000019" href="$sensors__data__age__tests_8cpp.html" title="SensorsNode: perceptions older than &quot;forget_time&quot; are invalidated and reported." alt="" coords="1073,294,1264,334"/>
+<area shape="poly" id="edge18_Node000011_Node000019" title=" " alt="" coords="1222,252,1186,295,1182,292,1218,249"/>
+<area shape="rect" id="Node000020" href="$sensors__lifecycle__tests_8cpp.html" title=" " alt="" coords="1288,294,1473,334"/>
+<area shape="poly" id="edge19_Node000011_Node000020" title=" " alt="" coords="1300,246,1357,291,1354,295,1297,250"/>
+<area shape="poly" id="edge20_Node000011_Node000021" title=" " alt="" coords="1352,228,1406,236,1580,251,1716,255,1852,261,1931,269,2025,284,2057,291,2056,296,2024,289,1931,275,1851,266,1716,260,1579,256,1405,241,1351,233"/>
+<area shape="poly" id="edge21_Node000011_Node000022" title=" " alt="" coords="1352,224,1450,236,1665,254,1832,263,2000,271,2215,284,2447,301,2447,306,2215,289,2000,276,1832,269,1664,259,1449,241,1351,229"/>
+<area shape="poly" id="edge33_Node000025_Node000022" title=" " alt="" coords="2796,146,2667,240,2590,296,2587,291,2664,236,2793,142"/>
+<area shape="rect" id="Node000026" href="$robot__geometry__tests_8cpp.html" title="Tests for get_robot_geometry(): the system&#39;s geometry and deprecated parameters." alt="" coords="2944,190,3118,231"/>
+<area shape="poly" id="edge32_Node000025_Node000026" title=" " alt="" coords="2889,139,2991,187,2988,192,2887,144"/>
+<area shape="rect" id="Node000027" href="$system__robot__geometry__tests_8cpp.html" title="SystemNode shares &quot;robot_geometry.*&quot; with every component before they configure." alt="" coords="2756,183,2919,238"/>
+<area shape="poly" id="edge34_Node000025_Node000027" title=" " alt="" coords="2837,150,2839,182,2833,182,2832,150"/>
+<area shape="poly" id="edge36_Node000028_Node000022" title=" " alt="" coords="2613,142,2631,160,2645,182,2653,210,2645,239,2623,271,2595,295,2591,291,2619,268,2641,237,2648,210,2641,184,2627,163,2609,146"/>
+<area shape="poly" id="edge37_Node000028_Node000023" title=" " alt="" coords="2566,150,2564,190,2558,190,2560,150"/>
 </map>

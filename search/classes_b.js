@@ -15,5 +15,6 @@ var searchData=
   ['pointperception_12',['PointPerception',['../classeasynav_1_1PointPerception.html',1,'easynav']]],
   ['pointperceptionbuffertype_13',['PointPerceptionBufferType',['../structeasynav_1_1PointPerceptionBufferType.html',1,'easynav']]],
   ['pointperceptionhandler_14',['PointPerceptionHandler',['../classeasynav_1_1PointPerceptionHandler.html',1,'easynav']]],
-  ['pointperceptionsopsview_15',['PointPerceptionsOpsView',['../classeasynav_1_1PointPerceptionsOpsView.html',1,'easynav']]]
+  ['pointperceptionsopsview_15',['PointPerceptionsOpsView',['../classeasynav_1_1PointPerceptionsOpsView.html',1,'easynav']]],
+  ['pointperceptiontriggertest_16',['PointPerceptionTriggerTest',['../classPointPerceptionTriggerTest.html',1,'']]]
 ];

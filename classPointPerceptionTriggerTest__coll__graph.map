@@ -1,0 +1,13 @@
+<map id="PointPerceptionTriggerTest" name="PointPerceptionTriggerTest">
+<area shape="rect" id="Node000001" title=" " alt="" coords="27,177,207,203"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,80,53,106"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="52,116,108,175,104,178,49,119"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="77,80,157,106"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="120,121,120,176,114,176,114,121"/>
+<area shape="rect" id="Node000004" href="$classeasynav_1_1RTTFBuffer.html" title="Provides functionality for RTTFBuffer." alt="" coords="185,80,273,106"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="223,122,214,139,202,155,182,169,161,179,159,174,180,164,198,151,210,136,218,119"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="135,5,190,31"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="185,41,220,78,216,82,182,44"/>
+<area shape="rect" id="Node000006" href="$classeasynav_1_1Singleton.html" title=" " alt="" coords="214,5,378,31"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="276,44,242,82,238,78,273,41"/>
+</map>
