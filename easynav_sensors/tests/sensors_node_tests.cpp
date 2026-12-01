@@ -580,10 +580,11 @@ TEST_F(SensorsNodeTestCase, percept_fuse_laserscan)
     auto perceptions = nav_state->get_no_group<easynav::PointPerception>();
 
     ASSERT_EQ(perceptions.size(), 2u);
-    ASSERT_EQ(perceptions[0]->data.size(), 16u);
-    ASSERT_EQ(perceptions[0]->valid, true);
-    ASSERT_EQ(perceptions[1]->data.size(), 16u);
-    ASSERT_EQ(perceptions[1]->valid, true);
+    for (const auto & perception : perceptions) {
+      ASSERT_EQ(perception->data.size(), 16u);
+      // laser2 stopped for longer than forget_time: fuse() must not make it valid again.
+      EXPECT_EQ(perception->valid, perception->frame_id == "base_laser_1") << perception->frame_id;
+    }
 
     ASSERT_NE(fused_perception, nullptr);
 
