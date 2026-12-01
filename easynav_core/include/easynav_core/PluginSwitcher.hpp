@@ -195,7 +195,7 @@ private:
     const auto & overrides = node_.get_node_parameters_interface()->get_parameter_overrides();
     const auto it = overrides.find(name);
     if (it != overrides.end() && it->second.get_type() == rclcpp::ParameterType::PARAMETER_STRING) {
-      return it->second.get<std::string>();
+      return it->second.template get<std::string>();
     }
     return "";
   }
