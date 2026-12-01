@@ -175,6 +175,16 @@ public:
   }
 
 
+  /// \brief Atomically reads and clears \ref new_data.
+  /// \return The value of \ref new_data before it was cleared.
+  bool consume_new_data()
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const bool had_new_data = new_data;
+    new_data = false;
+    return had_new_data;
+  }
+
   /// \brief Resizes the internal point cloud storage.
   /// \param size Number of points to allocate in \ref data.
   void resize(std::size_t size)
@@ -194,6 +204,7 @@ public:
     // ------------------------------------------------------------------
     // 1. Push pending perception into the circular buffer exactly once.
     // ------------------------------------------------------------------
+    const bool pushed = pending_available_;
     if (pending_available_) {
       PointPerceptionBufferType pending_item;
       pending_item.data = std::move(pending_cloud_);  // avoid deep copy
@@ -244,8 +255,8 @@ public:
     for (std::size_t i = 0; i < items.size(); ++i) {
       const auto & item = items[i];
 
-      // Track newest item overall (used when no TF is valid).
-      if (!newest_idx || item.stamp > items[*newest_idx].stamp) {
+      // Track newest item overall (used when no TF is valid); on equal stamps, the last received.
+      if (!newest_idx || item.stamp >= items[*newest_idx].stamp) {
         newest_idx = i;
       }
 
@@ -261,7 +272,7 @@ public:
       }
 
       if (has_tf) {
-        if (!newest_valid_idx || item.stamp > items[*newest_valid_idx].stamp) {
+        if (!newest_valid_idx || item.stamp >= items[*newest_valid_idx].stamp) {
           newest_valid_idx = i;
         }
       }
@@ -272,24 +283,21 @@ public:
     //    This guarantees that `data` corresponds to:
     //      - the newest TF-valid item if any exists, otherwise
     //      - the newest item overall.
+    //    new_data is set only when the visible item changes: a plain read
+    //    (e.g. from fuse()) must not re-trigger the RT cycle (#162).
     // ------------------------------------------------------------------
-    if (newest_valid_idx) {
-      const auto & sel = items[*newest_valid_idx];
+    const std::size_t sel_idx = newest_valid_idx ? *newest_valid_idx : *newest_idx;
+    const auto & sel = items[sel_idx];
+    const bool is_new_msg = pushed && sel_idx == items.size() - 1;  // pushed item is the last
+    // Compare nanoseconds: rclcpp::Time comparisons throw on different clock types.
+    const bool same_item = sel.stamp.nanoseconds() == stamp.nanoseconds() &&
+      sel.stamp.get_clock_type() == stamp.get_clock_type() && sel.frame == frame_id;
+    if (is_new_msg || !same_item) {
       data = sel.data;        // single deep copy (intentional)
       frame_id = sel.frame;
       stamp = sel.stamp;
       valid = true;           // "valid" means "usable / not too old", not "TF ok"
       new_data = true;
-    } else if (newest_idx) {
-      const auto & sel = items[*newest_idx];
-      data = sel.data;        // single deep copy (intentional)
-      frame_id = sel.frame;
-      stamp = sel.stamp;
-      valid = true;
-      new_data = true;
-    } else {
-      // Defensive: should not happen because items is non-empty.
-      return;
     }
 
     // ------------------------------------------------------------------
