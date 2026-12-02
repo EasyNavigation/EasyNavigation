@@ -2,8 +2,8 @@
 Changelog for package easynav_sensors
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.5.2 (2026-12-02)
+------------------
 * Point perceptions trigger the RT cycle only on new data: the localizer and controller no longer run at the RT loop rate, and expired data stays invalid (`#162 <https://github.com/EasyNavigation/EasyNavigation/issues/162>`_)
 * Contributors: Francisco Martín Rico
 
