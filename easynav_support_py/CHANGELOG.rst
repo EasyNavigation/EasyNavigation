@@ -2,6 +2,9 @@
 Changelog for package easynav_support_py
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+0.5.2 (2026-12-02)
+------------------
+
 0.5.1 (2026-10-21)
 ------------------
 * Enable cpplint and copyright linters
