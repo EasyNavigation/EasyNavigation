@@ -38,3 +38,8 @@ ament_add_gtest(perception_handlers_tests perception_handlers_tests.cpp)
 target_link_libraries(perception_handlers_tests
   ${PROJECT_NAME}
 )
+
+ament_add_gtest(point_perception_trigger_tests point_perception_trigger_tests.cpp)
+target_link_libraries(point_perception_trigger_tests
+  ${PROJECT_NAME}
+)

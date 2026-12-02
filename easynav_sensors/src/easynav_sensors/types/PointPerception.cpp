@@ -145,9 +145,7 @@ bool PointPerceptionHandler::cycle_rt(std::shared_ptr<NavState> nav_state)
   // Store the perception in the NavState
   nav_state->set(get_sensor_name(), perception_data_);
   // Check if there was new data to trigger process and reset new_data state
-  const bool should_trigger = perception_data_->new_data;
-  perception_data_->new_data = false;
-  return should_trigger;
+  return perception_data_->consume_new_data();
 }
 
 void
