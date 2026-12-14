@@ -103,6 +103,25 @@ protected:
         node->set_parameter(rclcpp::Parameter("use_sim_time", true));
       }
     }
+    if (sim_time) {
+      // On some distros (Humble, Jazzy) the TimeSource switches to ROS time only when the node
+      // processes the /parameter_events message of use_sim_time, so spin until all have switched
+      rclcpp::executors::SingleThreadedExecutor executor;
+      for (auto & node : nodes) {
+        executor.add_node(node->get_node_base_interface());
+      }
+      const auto switched = [&]() {
+          return std::all_of(
+            nodes.begin(), nodes.end(), [&](const auto & node) {
+              return node->get_name() == except || node->get_clock()->ros_time_is_active();
+            });
+        };
+      const auto end = std::chrono::steady_clock::now() + 5s;
+      while (!switched() && std::chrono::steady_clock::now() < end) {
+        executor.spin_some(10ms);
+      }
+      EXPECT_TRUE(switched()) << "use_sim_time did not take effect";
+    }
     system_node->trigger_transition(Transition::TRANSITION_CONFIGURE);
     system_node->trigger_transition(Transition::TRANSITION_ACTIVATE);
     EXPECT_EQ(system_node->get_current_state().id(), State::PRIMARY_STATE_ACTIVE);

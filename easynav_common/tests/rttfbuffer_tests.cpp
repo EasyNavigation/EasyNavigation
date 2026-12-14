@@ -275,7 +275,8 @@ TEST_F(RTTFBufferTest, ChainUsesLatestCommonTime)
 
 TEST_F(RTTFBufferTest, StaticParentInChain)
 {
-  set("base_link", "laser", 0.0, tf2::Transform(tf2::Quaternion::getIdentity(), {0.2, 0, 0.3}),
+  set(
+    "base_link", "laser", 0.0, tf2::Transform(tf2::Quaternion::getIdentity(), {0.2, 0, 0.3}),
     true);
   feed_twist(1.0, 0.0, 1.0);
   buffer_->set_max_future_extrapolation(tf2::durationFromSec(0.1));
@@ -591,7 +592,8 @@ TEST_F(RTTFBufferTest, ConstantAcceleration)
   const double a = 2.0;
   for (double t = 10.0; t <= 11.0 + 1e-9; t += 0.02) {
     const double r = t - 10.0;
-    set("odom", "base_link", t, tf2::Transform(
+    set(
+      "odom", "base_link", t, tf2::Transform(
         tf2::Quaternion::getIdentity(), {0.5 * a * r * r, 0, 0}));
   }
   const double w = 0.04;
@@ -609,7 +611,8 @@ TEST_F(RTTFBufferTest, SuddenStop)
 {
   // 1 m/s until 10.96, then stopped.
   for (double t = 10.0; t <= 11.0 + 1e-9; t += 0.02) {
-    set("odom", "base_link", t, tf2::Transform(
+    set(
+      "odom", "base_link", t, tf2::Transform(
         tf2::Quaternion::getIdentity(), {std::min(t, 10.96) - 10.0, 0, 0}));
   }
   // Aligned 40 ms window sees no motion: exact.
@@ -627,7 +630,8 @@ TEST_F(RTTFBufferTest, StartFromRest)
 {
   // Stopped until 10.98, then 1 m/s.
   for (double t = 10.0; t <= 11.0 + 1e-9; t += 0.02) {
-    set("odom", "base_link", t, tf2::Transform(
+    set(
+      "odom", "base_link", t, tf2::Transform(
         tf2::Quaternion::getIdentity(), {std::max(t - 10.98, 0.0), 0, 0}));
   }
   buffer_->set_extrapolation_window(tf2::durationFromSec(0.05));
@@ -674,8 +678,9 @@ TEST_F(RTTFBufferTest, NoiseAmplification)
       buf.set_max_future_extrapolation(tf2::durationFromSec(0.1));
       for (double t = 10.8; t <= 11.0 + 1e-9; t += 0.02) {
         buf.setTransform(
-          make_msg("odom", "base_link", std::llround(t * 1e9), tf2::Transform(
-            tf2::Quaternion::getIdentity(), {t - 10.0 + noise(rng), 0, 0})), "test");
+          make_msg(
+            "odom", "base_link", std::llround(t * 1e9), tf2::Transform(
+              tf2::Quaternion::getIdentity(), {t - 10.0 + noise(rng), 0, 0})), "test");
       }
       const double err =
         buf.lookupTransform("odom", "base_link", tp(11.0 + h)).transform.translation.x -
@@ -685,7 +690,8 @@ TEST_F(RTTFBufferTest, NoiseAmplification)
     const double rms = std::sqrt(sum_sq / trials);
     const double a = h / w;
     const double expected = sigma * std::sqrt((1 + a) * (1 + a) + a * a);
-    std::printf("  window %.2f s: noise RMS %.3f mm (expected %.3f mm)\n",
+    std::printf(
+      "  window %.2f s: noise RMS %.3f mm (expected %.3f mm)\n",
       w, rms * 1e3, expected * 1e3);
     EXPECT_NEAR(rms, expected, 0.12 * expected);
     EXPECT_LT(rms, h * 1.0 / 5.0);  // Far below the 50 mm of the latest TF at 1 m/s.
@@ -752,7 +758,8 @@ TEST_F(RTTFBufferTest, NegatedQuaternionsAreSameRotation)
 {
   // q and -q are the same rotation; publishers may send either.
   for (double t = 10.0; t <= 11.0 + 1e-9; t += 0.02) {
-    auto msg = make_msg("odom", "base_link", std::llround(t * 1e9),
+    auto msg = make_msg(
+      "odom", "base_link", std::llround(t * 1e9),
       twist_pose(1.0, 0.0, 2.0, t - 10.0));
     if (std::llround(t * 50) % 2 == 0) {
       msg.transform.rotation.x *= -1; msg.transform.rotation.y *= -1;
@@ -852,7 +859,8 @@ TEST_F(RTTFBufferTest, ConcurrentSettersAndLookups)
     });
   std::thread writer([&] {
       for (int i = 0; !stop; ++i) {
-        set("base_link", "laser" + std::to_string(i % 10), 11.0, tf2::Transform::getIdentity(),
+        set(
+          "base_link", "laser" + std::to_string(i % 10), 11.0, tf2::Transform::getIdentity(),
           true);
       }
     });
@@ -872,7 +880,8 @@ TEST_F(RTTFBufferTest, ThroughTransformListener)
   // End to end: /tf messages received by a listener, then extrapolated.
   auto pub_node = rclcpp::Node::make_shared("rttfbuffer_test_pub");
   auto sub_node = rclcpp::Node::make_shared("rttfbuffer_test_sub");
-  auto pub = pub_node->create_publisher<tf2_msgs::msg::TFMessage>("/tf",
+  auto pub = pub_node->create_publisher<tf2_msgs::msg::TFMessage>(
+    "/tf",
     tf2_ros::DynamicBroadcasterQoS());
   auto listener = easynav::make_transform_listener(*buffer_, sub_node, false);
 
@@ -886,8 +895,10 @@ TEST_F(RTTFBufferTest, ThroughTransformListener)
 
   for (int i = 0; i <= 50; ++i) {
     tf2_msgs::msg::TFMessage msg;
-    msg.transforms.push_back(make_msg("rtl_odom", "rtl_base", 10'000'000'000LL + i * 20'000'000LL,
-      twist_pose(1.0, 0.0, 1.0, i * 0.02)));
+    msg.transforms.push_back(
+      make_msg(
+        "rtl_odom", "rtl_base", 10'000'000'000LL + i * 20'000'000LL,
+        twist_pose(1.0, 0.0, 1.0, i * 0.02)));
     pub->publish(msg);
   }
   while (!buffer_->tf2_ros::Buffer::canTransform("rtl_odom", "rtl_base", tp(11.0)) &&
@@ -898,7 +909,7 @@ TEST_F(RTTFBufferTest, ThroughTransformListener)
   // Let late messages arrive so the whole window is there.
   for (int i = 0; i < 10; ++i) {
     exec.spin_some(10ms);
-                                                     }
+  }
 
   expect_near(
     buffer_->lookupTransform("rtl_odom", "rtl_base", tp(11.03)), twist_pose(1.0, 0.0, 1.0, 1.03));
@@ -953,13 +964,15 @@ TEST_F(RTTFBufferTest, Measurements)
     };
 
   measure("lookup inside history", [&] {buffer_->lookupTransform("map", "laser", tp(10.513));});
-  measure("lookup latest (time 0)", [&] {
+  measure(
+    "lookup latest (time 0)", [&] {
       buffer_->lookupTransform("map", "laser", tf2::TimePointZero);
     });
   measure("canTransform inside history", [&] {buffer_->canTransform("map", "laser", tp(10.5));});
   measure("lookup +10 ms (off: catch + latest)", [&] {lookup_or_latest(tp(11.01));});
   measure("canTransform +10 ms", [&] {buffer_->canTransform("map", "laser", tp(11.01));});
-  measure("lookup +100 ms, beyond max (throws)", [&] {
+  measure(
+    "lookup +100 ms, beyond max (throws)", [&] {
       try {
         buffer_->lookupTransform("map", "laser", tp(11.1));
       } catch (const tf2::ExtrapolationException &) {
