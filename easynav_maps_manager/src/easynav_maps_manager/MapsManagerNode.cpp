@@ -55,50 +55,7 @@ using CallbackReturnT = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterfac
 CallbackReturnT
 MapsManagerNode::on_configure([[maybe_unused]] const rclcpp_lifecycle::State & state)
 {
-<<<<<<< HEAD
-  std::vector<std::string> map_types;
-  declare_parameter("map_types", map_types);
-  get_parameter("map_types", map_types);
-
-  for (const auto & map_type : map_types) {
-    std::string plugin;
-    declare_parameter(map_type + std::string(".plugin"), plugin);
-    get_parameter(map_type + std::string(".plugin"), plugin);
-
-    try {
-      RCLCPP_INFO(
-        get_logger(),
-        "Loading MapsManagerBase %s [%s]", map_type.c_str(), plugin.c_str());
-
-      std::shared_ptr<MapsManagerBase> instance;
-      instance = maps_manager_loader_->createSharedInstance(plugin);
-
-      try {
-        instance->initialize(shared_from_this(), map_type);
-      } catch (const std::runtime_error & e) {
-        RCLCPP_ERROR(
-          get_logger(),
-          "Unable to initialize [%s]. Error: %s", plugin.c_str(), e.what());
-        return CallbackReturnT::FAILURE;
-      }
-
-      maps_managers_.push_back(instance);
-
-      RCLCPP_INFO(
-        get_logger(),
-        "Loaded MapsManagerBase %s [%s]", map_type.c_str(), plugin.c_str());
-    } catch (pluginlib::PluginlibException & ex) {
-      RCLCPP_ERROR(
-        get_logger(),
-        "Unable to load plugin easynav::MapsManagerBase. Error: %s", ex.what());
-      return CallbackReturnT::FAILURE;
-    }
-  }
-
-  return CallbackReturnT::SUCCESS;
-=======
   return maps_managers_.configure() ? CallbackReturnT::SUCCESS : CallbackReturnT::FAILURE;
->>>>>>> rolling
 }
 
 CallbackReturnT

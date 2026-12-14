@@ -15,10 +15,6 @@
 
 #include <string>
 
-<<<<<<< HEAD
-#include "cv_bridge/cv_bridge.h"
-=======
->>>>>>> rolling
 #include "sensor_msgs/msg/image.hpp"
 
 #include "rclcpp/time.hpp"

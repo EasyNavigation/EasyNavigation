@@ -13,11 +13,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-<<<<<<< HEAD
-#include "gtest/gtest.h"
-=======
 
->>>>>>> rolling
 #include <memory>
 #include <vector>
 #include <cmath>
@@ -85,14 +81,7 @@ public:
   {
     if (with_listener) {
       // Disable TransformListener internal thread; tests control spinning explicitly if needed.
-<<<<<<< HEAD
-      tf_listener_ = std::make_unique<tf2_ros::TransformListener>(
-        *tf_buffer_, node_,
-        /*spin_thread=*/
-        false);
-=======
       tf_listener_ = easynav::make_transform_listener(*tf_buffer_, node_, /*spin_thread=*/ false);
->>>>>>> rolling
       exec_ = std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
       exec_->add_node(node_->get_node_base_interface());
     }

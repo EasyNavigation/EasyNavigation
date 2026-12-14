@@ -428,11 +428,7 @@ TEST_F(SensorsNodeTestCase, percept_fuse_laserscan)
     });
 
   auto tf_buffer = easynav::RTTFBuffer::getInstance(test_node->get_clock());
-<<<<<<< HEAD
-  tf2_ros::TransformListener tf_listener(*tf_buffer, test_node, true);
-=======
   auto tf_listener = easynav::make_transform_listener(*tf_buffer, test_node, true);
->>>>>>> rolling
 
   auto tf_broadcaster = std::make_shared<tf2_ros::TransformBroadcaster>(*test_node);
   geometry_msgs::msg::TransformStamped transform;
@@ -533,20 +529,12 @@ TEST_F(SensorsNodeTestCase, percept_fuse_laserscan)
     ASSERT_EQ(perceptions[0]->data.size(), 16u);
     ASSERT_NEAR(
       (test_node->now() - perceptions[0]->stamp).seconds(),
-<<<<<<< HEAD
-      0.0, 0.02);
-=======
       0.0, kRecent);
->>>>>>> rolling
     ASSERT_EQ(perceptions[0]->valid, true);
     ASSERT_EQ(perceptions[1]->data.size(), 16u);
     ASSERT_NEAR(
       (test_node->now() - perceptions[1]->stamp).seconds(),
-<<<<<<< HEAD
-      0.0, 0.02);
-=======
       0.0, kRecent);
->>>>>>> rolling
     ASSERT_EQ(perceptions[1]->valid, true);
 
     ASSERT_NE(fused_perception, nullptr);
@@ -676,11 +664,7 @@ TEST_F(SensorsNodeTestCase, percept_pc2)
   ASSERT_EQ(perceptions[0]->data.size(), 16u);
   ASSERT_NEAR(
     (test_node->now() - perceptions[0]->stamp).seconds(),
-<<<<<<< HEAD
-    0.0, 0.001);
-=======
     0.0, kRecent);
->>>>>>> rolling
   ASSERT_EQ(perceptions[0]->frame_id, "base_lidar3d");
   ASSERT_EQ(perceptions[0]->valid, true);
 

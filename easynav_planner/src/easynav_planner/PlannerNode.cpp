@@ -60,54 +60,7 @@ using CallbackReturnT = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterfac
 CallbackReturnT
 PlannerNode::on_configure([[maybe_unused]] const rclcpp_lifecycle::State & state)
 {
-<<<<<<< HEAD
-  std::vector<std::string> planner_types;
-  declare_parameter("planner_types", planner_types);
-  get_parameter("planner_types", planner_types);
-
-  if (planner_types.size() > 1) {
-    RCLCPP_ERROR(
-      get_logger(),
-      "You must instance one planner.  [%lu] found", planner_types.size());
-    return CallbackReturnT::FAILURE;
-  }
-
-  for (const auto & planner_type : planner_types) {
-    std::string plugin;
-    declare_parameter(planner_type + std::string(".plugin"), plugin);
-    get_parameter(planner_type + std::string(".plugin"), plugin);
-
-    try {
-      RCLCPP_INFO(
-        get_logger(),
-        "Loading PlannerMethodBase %s [%s]", planner_type.c_str(), plugin.c_str());
-
-      planner_method_ = planner_loader_->createSharedInstance(plugin);
-
-      try {
-        planner_method_->initialize(shared_from_this(), planner_type);
-      } catch (const std::runtime_error & e) {
-        RCLCPP_ERROR(
-          get_logger(),
-          "Unable to initialize [%s]. Error: %s", plugin.c_str(), e.what());
-        return CallbackReturnT::FAILURE;
-      }
-
-      RCLCPP_INFO(
-        get_logger(),
-        "Loaded PlannerMethodBase %s [%s]", planner_type.c_str(), plugin.c_str());
-    } catch (pluginlib::PluginlibException & ex) {
-      RCLCPP_ERROR(
-        get_logger(),
-        "Unable to load plugin %s. Error: %s", plugin.c_str(), ex.what());
-      return CallbackReturnT::FAILURE;
-    }
-  }
-
-  return CallbackReturnT::SUCCESS;
-=======
   return planner_.configure() ? CallbackReturnT::SUCCESS : CallbackReturnT::FAILURE;
->>>>>>> rolling
 }
 
 CallbackReturnT

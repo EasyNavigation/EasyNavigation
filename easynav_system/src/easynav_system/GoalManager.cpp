@@ -223,11 +223,7 @@ GoalManager::control_callback(easynav_interfaces::msg::NavigationControl::Unique
             accept_request(*msg, response);
           } else {
             RCLCPP_DEBUG(
-<<<<<<< HEAD
-              parent_node_->get_logger(),
-=======
               node->get_logger(),
->>>>>>> rolling
               "Rejected navigation request (unable to preempt)");
 
             response.status_message = "Goal rejected; unable to preempt current active goal";
@@ -248,11 +244,7 @@ GoalManager::control_callback(easynav_interfaces::msg::NavigationControl::Unique
       } else {
         if (state_ == State::IDLE) {
           RCLCPP_DEBUG(
-<<<<<<< HEAD
-            parent_node_->get_logger(),
-=======
             node->get_logger(),
->>>>>>> rolling
             "Navigation cancelation rejected (not navigating)");
           response.status_message = "Nothing to cancel; easynav is idle";
           response.type = easynav_interfaces::msg::NavigationControl::ERROR;
@@ -441,14 +433,11 @@ GoalManager::update(NavState & nav_state)
     last_synced_navigation_state_ = state_;
   }
 
-<<<<<<< HEAD
-=======
   if (last_synced_paused_ != paused_) {
     nav_state.set("navigation_paused", paused_);
     last_synced_paused_ = paused_;
   }
 
->>>>>>> rolling
   // Keep published tolerances in sync with current parameters
   nav_state.set("goal_tolerance.position", goal_tolerance_.position);
   nav_state.set("goal_tolerance.height", goal_tolerance_.height);

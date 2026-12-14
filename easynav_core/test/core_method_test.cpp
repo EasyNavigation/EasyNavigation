@@ -13,8 +13,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-<<<<<<< HEAD
-=======
 #include <atomic>
 #include <chrono>
 #include <string>
@@ -24,7 +22,6 @@
 #include <stdexcept>
 #include <thread>
 
->>>>>>> rolling
 #include "gtest/gtest.h"
 
 #include "geometry_msgs/msg/pose_with_covariance_stamped.hpp"

@@ -13,14 +13,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-<<<<<<< HEAD
-#ifndef EASYNAV_COMMON__SINGLETON_H_
-#define EASYNAV_COMMON__SINGLETON_H_
-=======
 
 #ifndef EASYNAV_COMMON__SINGLETON_HPP_
 #define EASYNAV_COMMON__SINGLETON_HPP_
->>>>>>> rolling
 
 #include <mutex>
 #include <utility>
@@ -35,19 +30,11 @@ public:
   template<typename ... Args>
   static C * getInstance(Args &&... args)
   {
-<<<<<<< HEAD
-    std::call_once(
-      init_flag_, [&]() {
-        instance_ = std::make_unique<C>(std::forward<Args>(args)...);
-      });
-    return instance_.get();
-=======
     std::lock_guard<std::mutex> lock(mutex_);
     if (!instance_) {
       instance_ = new C(std::forward<Args>(args)...);
     }
     return instance_;
->>>>>>> rolling
   }
 
   /// \brief Destroy the current instance, if any; the next getInstance()/get() call

@@ -206,17 +206,6 @@ int main(int argc, char ** argv)
       std::chrono::duration<double>(spin_time_nort)
     );
 
-<<<<<<< HEAD
-    // Cooperative shutdown on SIGINT
-    rclcpp::on_shutdown(
-      [&]() {
-        stop.store(true, std::memory_order_relaxed);
-        exe_rt.cancel();
-        exe_nort.cancel();
-      });
-
-=======
->>>>>>> rolling
     // RT thread
     std::promise<std::string> rt_setup;
     auto rt_setup_result = rt_setup.get_future();
@@ -225,16 +214,7 @@ int main(int argc, char ** argv)
         std::string error;
         if (use_real_time) {
           RCLCPP_INFO(system_node->get_logger(), "Selected Real-Time");
-<<<<<<< HEAD
-          sched_param sch; sch.sched_priority = 80;
-          if (sched_setscheduler(0, SCHED_FIFO, &sch) == -1) {
-            RCLCPP_WARN(
-              system_node->get_logger(),
-              "Failed to set Real Time. Running with normal priority.");
-          }
-=======
           error = easynav::set_real_time_priority(easynav::kRealTimePriority);
->>>>>>> rolling
         } else {
           RCLCPP_INFO(system_node->get_logger(), "Selected NO Real-Time");
         }
@@ -248,11 +228,7 @@ int main(int argc, char ** argv)
             "priority.", error.c_str());
         }
 
-<<<<<<< HEAD
-        tf2_ros::TransformListener tf_listener(*tf_buffer, tf_node, true);
-=======
         auto tf_listener = easynav::make_transform_listener(*tf_buffer, tf_node, true);
->>>>>>> rolling
 
         rclcpp::WallRate rate(rt_freq);
         while (!g_stop.load(std::memory_order_relaxed)) {

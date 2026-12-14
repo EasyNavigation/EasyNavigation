@@ -80,54 +80,7 @@ using CallbackReturnT = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterfac
 CallbackReturnT
 LocalizerNode::on_configure([[maybe_unused]] const rclcpp_lifecycle::State & state)
 {
-<<<<<<< HEAD
-  std::vector<std::string> localizer_types;
-  declare_parameter("localizer_types", localizer_types);
-  get_parameter("localizer_types", localizer_types);
-
-  if (localizer_types.size() > 1) {
-    RCLCPP_ERROR(
-      get_logger(),
-      "You must instance one localizer.  [%lu] found", localizer_types.size());
-    return CallbackReturnT::FAILURE;
-  }
-
-  for (const auto & localizer_type : localizer_types) {
-    std::string plugin;
-    declare_parameter(localizer_type + std::string(".plugin"), plugin);
-    get_parameter(localizer_type + std::string(".plugin"), plugin);
-
-    try {
-      RCLCPP_INFO(
-        get_logger(),
-        "Loading LocalizerMethodBase %s [%s]", localizer_type.c_str(), plugin.c_str());
-
-      localizer_method_ = localizer_loader_->createSharedInstance(plugin);
-
-      try {
-        localizer_method_->initialize(shared_from_this(), localizer_type);
-      } catch (const std::runtime_error & e) {
-        RCLCPP_ERROR(
-          get_logger(),
-          "Unable to initialize [%s]. Error: %s", plugin.c_str(), e.what());
-        return CallbackReturnT::FAILURE;
-      }
-
-      RCLCPP_INFO(
-        get_logger(),
-        "Loaded LocalizerMethodBase %s [%s]", localizer_type.c_str(), plugin.c_str());
-    } catch (pluginlib::PluginlibException & ex) {
-      RCLCPP_ERROR(
-        get_logger(),
-        "Unable to load plugin easynav::LocalizerMethodBase. Error: %s", ex.what());
-      return CallbackReturnT::FAILURE;
-    }
-  }
-
-  return CallbackReturnT::SUCCESS;
-=======
   return localizer_.configure() ? CallbackReturnT::SUCCESS : CallbackReturnT::FAILURE;
->>>>>>> rolling
 }
 
 CallbackReturnT

@@ -94,25 +94,10 @@ MethodBase::is_time_to_run(Cycle & cycle)
   auto node = parent_node_.lock();
   if (!node) {return false;}
   const auto now = node->now();
-<<<<<<< HEAD
-  const double target_cycle_time = 1.0 / rt_frequency_;
-  const double cycle_time = (now - rt_last_ts_).seconds();
-  if (cycle_time >= target_cycle_time) {
-    if (cycle_time > 1.5 * target_cycle_time) {
-      RCLCPP_WARN_THROTTLE(
-        node->get_logger(), *node->get_clock(), 2000,
-        "[%s] RT cycle time exceeded target by more than 1.5x (%.3f s > %.3f s)",
-        plugin_name_.c_str(), cycle_time, target_cycle_time);
-    }
-    rt_last_ts_ = now;
-    return true;
-  } else {
-=======
   if (now < cycle.last_ts) {
     cycle.next_ts = now;  // The clock went back (e.g. a simulation reset)
   }
   if (now < cycle.next_ts) {
->>>>>>> rolling
     return false;
   }
   const rclcpp::Duration period = rclcpp::Duration::from_seconds(1.0 / cycle.frequency);

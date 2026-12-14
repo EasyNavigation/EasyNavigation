@@ -13,10 +13,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-<<<<<<< HEAD
-#ifndef EASYNAV_COMMON_TYPES__RTTFBUFFER_HPP_
-#define EASYNAV_COMMON_TYPES__RTTFBUFFER_HPP_
-=======
 
 #ifndef EASYNAV_COMMON__RTTFBUFFER_HPP_
 #define EASYNAV_COMMON__RTTFBUFFER_HPP_
@@ -28,7 +24,6 @@
 #include <mutex>
 #include <memory>
 #include <string>
->>>>>>> rolling
 
 #include "easynav_common/Singleton.hpp"
 #include "easynav_common/types/TFInfo.hpp"

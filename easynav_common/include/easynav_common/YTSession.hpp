@@ -13,17 +13,12 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-<<<<<<< HEAD
-#ifndef EASYNAV_COMMON_TYPES__YTSESSION_HPP_
-#define EASYNAV_COMMON_TYPES__YTSESSION_HPP_
-=======
 
 #ifndef EASYNAV_COMMON__YTSESSION_HPP_
 #define EASYNAV_COMMON__YTSESSION_HPP_
 
 #include <algorithm>
 #include <string>
->>>>>>> rolling
 
 #include "easynav_common/Singleton.hpp"
 

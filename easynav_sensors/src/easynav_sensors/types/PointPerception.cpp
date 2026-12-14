@@ -274,13 +274,7 @@ PointPerceptionsOpsView::filter(
   if (has_target_frame_ && lazy_post_fuse) {
     has_post_filter_ = true;
 
-<<<<<<< HEAD
-    auto fill_bounds = [](const std::vector<double> & src,
-        double dst[3],
-        bool used[3]) {
-=======
     auto fill_bounds = [](const std::vector<double> & src, double dst[3], bool used[3]) {
->>>>>>> rolling
         for (int k = 0; k < 3; ++k) {
           if (static_cast<std::size_t>(k) < src.size() && !std::isnan(src[k])) {
             used[k] = true;

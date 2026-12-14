@@ -148,45 +148,6 @@ ControllerNode::on_configure([[maybe_unused]] const rclcpp_lifecycle::State & st
   apply_safety_channel(SafetyChannelState());
   read_parameters();
 
-<<<<<<< HEAD
-  if (controller_types.size() > 1) {
-    RCLCPP_ERROR(
-      get_logger(),
-      "You must instance one controller.  [%lu] found", controller_types.size());
-    return CallbackReturnT::FAILURE;
-  }
-
-  for (const auto & controller_type : controller_types) {
-    std::string plugin;
-    declare_parameter(controller_type + std::string(".plugin"), plugin);
-    get_parameter(controller_type + std::string(".plugin"), plugin);
-
-    try {
-      RCLCPP_INFO(
-        get_logger(),
-        "Loading ControllerMethodBase %s [%s]", controller_type.c_str(), plugin.c_str());
-
-      controller_method_ = controller_loader_->createSharedInstance(plugin);
-
-      try {
-        controller_method_->initialize(shared_from_this(), controller_type);
-      } catch (const std::runtime_error & e) {
-        RCLCPP_ERROR(
-          get_logger(),
-          "Unable to initialize [%s]. Error: %s", plugin.c_str(), e.what());
-        return CallbackReturnT::FAILURE;
-      }
-
-      RCLCPP_INFO(
-        get_logger(),
-        "Loaded ControllerMethodBase %s [%s]", controller_type.c_str(), plugin.c_str());
-    } catch (pluginlib::PluginlibException & ex) {
-      RCLCPP_ERROR(
-        get_logger(),
-        "Unable to load plugin easynav::ControllerMethodBase. Error: %s", ex.what());
-      return CallbackReturnT::FAILURE;
-    }
-=======
   if (!command_guard_.configure(*this)) {
     return CallbackReturnT::FAILURE;
   }
@@ -196,7 +157,6 @@ ControllerNode::on_configure([[maybe_unused]] const rclcpp_lifecycle::State & st
       "cmd_vel_stamped", command_guard_.qos());
   } else {
     vel_pub_ = create_publisher<geometry_msgs::msg::Twist>("cmd_vel", command_guard_.qos());
->>>>>>> rolling
   }
 
   // The robot was left stopped (see stop_robot()).

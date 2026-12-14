@@ -2,9 +2,6 @@
 Changelog for package easynav_common
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-<<<<<<< HEAD
-0.4.0 (2026-07-26)
-=======
 0.5.2 (2026-12-02)
 ------------------
 
@@ -23,7 +20,6 @@ Changelog for package easynav_common
 * Contributors: Francisco Martín Rico
 
 0.4.2 (2026-07-26)
->>>>>>> rolling
 ------------------
 * Added get_no_group in NavState
 * get_by_type and get_to_vector in NavState
@@ -34,42 +30,11 @@ Changelog for package easynav_common
 * Perception types and ops to easynav_sensors
 * Fix segfault in some cases and reduce extrapolation to the future
 * GPLv3 -> Apache 2.0
-<<<<<<< HEAD
-  API to get perception times
-=======
->>>>>>> rolling
 * Add the option to get the fuse() efective timestamp
 * Improve navstate print including the time
 * Add exact_time parameter to fuse to use the last TF if false
 * Adjust process time to input times
 * Fix TF stucks
-<<<<<<< HEAD
-* Get last ime of the perceptions in a view
-* Set robot_frame as default for the perception pipeline
-* Add a bas_footprint frame in TFInfo
-* Contributors: Francisco Martín Rico, Francisco Miguel Moreno
-
-0.3.2 (2025-12-18)
-------------------
-* Hotfix: Remove remaining C++20/23 features
-* Contributors: Francisco Miguel Moreno
-
-0.3.1 (2025-12-17)
-------------------
-* Downgrade from C++23 features
-* Remove std::expected from MethodBase::initialize interface
-* TF Refactor
-* Unify TF configuration
-* Contributors: Francisco Martín Rico, Francisco Miguel Moreno
-
-0.3.0 (2025-12-01)
-------------------
-* Add vision_msgs/msg/Detection3DArray perception
-* Cleanup unused headers
-* Reshape execution and sensor handling
-* Finished collision checker
-* Optimize pointperceptionview
-=======
 * Get last time of the perceptions in a view
 * Update tests
 * Set robot_frame as default for the perception pipeline
@@ -88,33 +53,19 @@ Changelog for package easynav_common
 * Remove queue_size param, set queues to 1
 * Merge new changes into rolling
 * Finished collision checker
->>>>>>> rolling
 * Option to non-lazy ops
 * Optimize filter and collapse
 * Optimized downsample and delete risky constructors
 * Lazy update in PointPerceptions
-<<<<<<< HEAD
-* Allow using yaets tracing macros from outside the easynav namespace
-* Add namespace to yaets tracing macro
-* Allow using yaets tracing macros from outside the easynav namespace
-=======
 * Remove unused headers
 * Optimization of fuse and collapse
 * Add queue_size parameter
 * First functional version
 * Add namespace to yaets tracing macro
->>>>>>> rolling
 * GNSS Support
 * Add missing dependencies
 * Contributors: Francisco Martín Rico, Francisco Miguel Moreno
 
-<<<<<<< HEAD
-0.2.0 (2025-12-01)
-------------------
-* Merge rolling into jazzy
-
-=======
->>>>>>> rolling
 0.1.4 (2025-10-16)
 ------------------
 * Fix compilation errors in jazzy

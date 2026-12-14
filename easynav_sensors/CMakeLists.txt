@@ -56,11 +56,8 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
   easynav_common::easynav_common
   tf2_ros::tf2_ros
   tf2_geometry_msgs::tf2_geometry_msgs
-<<<<<<< HEAD
-=======
   ${pcl_conversions_TARGETS}
   ${pcl_conversions_LIBRARIES}
->>>>>>> rolling
   cv_bridge::cv_bridge
   pluginlib::pluginlib
   ${sensor_msgs_TARGETS}
