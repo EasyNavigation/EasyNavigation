@@ -2,7 +2,31 @@
 Changelog for package easynav_core
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+<<<<<<< HEAD
 0.4.0 (2026-07-26)
+=======
+0.5.2 (2026-12-02)
+------------------
+
+0.5.1 (2026-10-21)
+------------------
+* Enable cpplint and copyright linters
+* Contributors: Francisco Martín Rico
+
+0.5.0 (2026-10-08)
+------------------
+* Lifecycle states and runtime reconfiguration of the plugins (PluginSwitcher)
+* Robot limits and velocity smoother; velocity multiplexer between the controller and the recovery system
+* Recovery framework (RecoveryManagerBase)
+* Safety mode support: configuration checks, safety channel status, data age
+* Each component runs at its own frequency without drift, and whether it keeps it is reported as a WARN diagnostic (<plugin>.rt_rate / <plugin>.rate)
+* The collision checker is no longer part of the controllers
+* Builds on Humble, Jazzy, Kilted, Lyrical and Rolling
+* Conda packages with pixi (pixi-build-ros)
+* Contributors: Francisco Martín Rico
+
+0.4.2 (2026-07-26)
+>>>>>>> rolling
 ------------------
 * get_by_type and get_to_vector in NavState
 * Refactor PerceptionHandler
@@ -14,6 +38,7 @@ Changelog for package easynav_core
 * Adjust process time to input times
 * Sync time for markers with its the collision percetion time
 * Set robot_frame as default for collision checker
+<<<<<<< HEAD
 * Add a bas_footprint frame in TFInfo
 * Contributors: Francisco Martín Rico, Francisco Miguel Moreno
 
@@ -47,6 +72,31 @@ Changelog for package easynav_core
 * Remove unused include and random
 * Set collision checker disabled by default
 * Cleanup unused headers
+=======
+* Add a base_footprint frame in TFInfo
+* Hotfix: Remove remaining C++20/23 features
+* Remove std::expected from MethodBase::initialize interface
+* Added operation to get latest perception, with valid TF or not
+* TFInfo in RTTFBuffer
+* Create header for TFInfo
+* Tests and refactoring
+* TF Refactor
+* Add README.md with base classes description
+* Remove unused include and random
+* Set collision checker disabled by default
+* Comment unused variables
+* Cleanup unused headers
+* Add warning when exceeding the target cycle time
+* Merge new changes into rolling
+* Minor linting fix
+* Finished collision checker
+* Tracing for eficiency
+* First proposal for collision checker
+* Second simple approach
+* First functional version
+* Reset method execution time when triggered
+* Contributors: Francisco Martín Rico, Francisco Miguel Moreno
+>>>>>>> rolling
 
 0.1.4 (2025-10-16)
 ------------------

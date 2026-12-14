@@ -14,35 +14,36 @@
 // limitations under the License.
 
 /// \file
-/// \brief Defines data structures and utilities for representing and processing point-based sensor perceptions.
+/// \brief Defines data structures and utilities for representing and processing point-based sensor
+/// perceptions.
 ///
 /// This header provides:
 /// - \c PointPerception: a concrete class for point cloud data.
 /// - \c PointPerceptionHandler: a handler for \c sensor_msgs::msg::LaserScan and
 ///   \c sensor_msgs::msg::PointCloud2 messages.
-/// - \c PointPerceptionsOpsView: an efficient view-based operator class for processing multiple perceptions
-///   (filtering, downsampling, fusion, and collapsing) without duplicating memory.
+/// - \c PointPerceptionsOpsView: an efficient view-based operator class for processing multiple
+///   perceptions (filtering, downsampling, fusion, and collapsing) without duplicating memory.
 /// - Conversion utilities between ROS messages and PCL point clouds.
 
-#ifndef EASYNAV_SENSORS_TYPES__POINTPERCEPTIONS_HPP_
-#define EASYNAV_SENSORS_TYPES__POINTPERCEPTIONS_HPP_
+#ifndef EASYNAV_SENSORS__TYPES__POINTPERCEPTION_HPP_
+#define EASYNAV_SENSORS__TYPES__POINTPERCEPTION_HPP_
 
 #include <string>
 #include <vector>
 #include <optional>
 #include <mutex>
+#include <memory>
+#include <tuple>
+#include <utility>
 
 #include "tf2/LinearMath/Transform.hpp"
 #include "pcl/point_cloud.h"
 #include "pcl/point_types.h"
 #include "pcl/PointIndices.h"
-
 #include "sensor_msgs/msg/laser_scan.hpp"
 #include "sensor_msgs/msg/point_cloud2.hpp"
-
 #include "rclcpp/time.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
-
 #include "easynav_sensors/types/Perceptions.hpp"
 #include "easynav_common/CircularBuffer.hpp"
 #include "easynav_common/RTTFBuffer.hpp"
@@ -91,7 +92,8 @@ public:
 
   /// \brief Checks if a ROS message type is supported by this perception.
   /// \param t Fully-qualified ROS 2 message type name (e.g., \c "sensor_msgs/msg/PointCloud2").
-  /// \return \c true if \p t is \c sensor_msgs/msg/LaserScan or \c sensor_msgs/msg/PointCloud2, otherwise \c false.
+  /// \return \c true if \p t is \c sensor_msgs/msg/LaserScan or \c sensor_msgs/msg/PointCloud2,
+  /// otherwise \c false.
   static inline bool supports_msg_type(std::string_view t)
   {
     return t == "sensor_msgs/msg/LaserScan" ||
@@ -109,7 +111,7 @@ public:
                 << " points in frame [" << perception.frame_id
                 << "] with ts " << perception.stamp.seconds() << "\n";
             return ret.str();
-        });
+          });
         return true;
       }();
   }
@@ -174,17 +176,21 @@ public:
   }
 
 
+  /// \brief Atomically reads and clears \ref new_data.
+  /// \return The value of \ref new_data before it was cleared.
+  bool consume_new_data()
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const bool had_new_data = new_data;
+    new_data = false;
+    return had_new_data;
+  }
+
   /// \brief Resizes the internal point cloud storage.
   /// \param size Number of points to allocate in \ref data.
   void resize(std::size_t size)
   {
     data.points.resize(size);
-  }
-
-  /// \brief Retrieves the most recent buffered perception (independently of it has a valid TF) without removing it from the buffer.
-  const PointPerceptionBufferType & get_last_perception() const
-  {
-    return buffer.latest_ref();
   }
 
   void integrate_pending_perceptions()
@@ -199,9 +205,10 @@ public:
     // ------------------------------------------------------------------
     // 1. Push pending perception into the circular buffer exactly once.
     // ------------------------------------------------------------------
+    const bool pushed = pending_available_;
     if (pending_available_) {
       PointPerceptionBufferType pending_item;
-      pending_item.data = std::move(pending_cloud_); // avoid deep copy
+      pending_item.data = std::move(pending_cloud_);  // avoid deep copy
       pending_item.frame = pending_frame_;
       pending_item.stamp = pending_stamp_;
 
@@ -225,7 +232,7 @@ public:
     for (std::size_t i = 0; i < count; ++i) {
       PointPerceptionBufferType item;
       if (!buffer.pop(item)) {
-        break; // Defensive guard if pop() fails unexpectedly.
+        break;  // Defensive guard if pop() fails unexpectedly.
       }
       items.push_back(std::move(item));
     }
@@ -249,25 +256,24 @@ public:
     for (std::size_t i = 0; i < items.size(); ++i) {
       const auto & item = items[i];
 
-      // Track newest item overall (used when no TF is valid).
-      if (!newest_idx || item.stamp > items[*newest_idx].stamp) {
+      // Track newest item overall (used when no TF is valid); on equal stamps, the last received.
+      if (!newest_idx || item.stamp >= items[*newest_idx].stamp) {
         newest_idx = i;
       }
 
       bool has_tf = false;
       try {
         has_tf = tf_buffer.canTransform(
-        robot_frame,
-        item.frame,
-        tf2_ros::fromMsg(item.stamp),
-        tf2::durationFromSec(0.0));
+          robot_frame,
+          item.frame,
+          tf2_ros::fromMsg(item.stamp));
       } catch (...) {
-      // Any TF exception is treated as "no valid TF" for this item.
+        // Any TF exception is treated as "no valid TF" for this item.
         has_tf = false;
       }
 
       if (has_tf) {
-        if (!newest_valid_idx || item.stamp > items[*newest_valid_idx].stamp) {
+        if (!newest_valid_idx || item.stamp >= items[*newest_valid_idx].stamp) {
           newest_valid_idx = i;
         }
       }
@@ -278,24 +284,21 @@ public:
     //    This guarantees that `data` corresponds to:
     //      - the newest TF-valid item if any exists, otherwise
     //      - the newest item overall.
+    //    new_data is set only when the visible item changes: a plain read
+    //    (e.g. from fuse()) must not re-trigger the RT cycle (#162).
     // ------------------------------------------------------------------
-    if (newest_valid_idx) {
-      const auto & sel = items[*newest_valid_idx];
+    const std::size_t sel_idx = newest_valid_idx ? *newest_valid_idx : *newest_idx;
+    const auto & sel = items[sel_idx];
+    const bool is_new_msg = pushed && sel_idx == items.size() - 1;  // pushed item is the last
+    // Compare nanoseconds: rclcpp::Time comparisons throw on different clock types.
+    const bool same_item = sel.stamp.nanoseconds() == stamp.nanoseconds() &&
+      sel.stamp.get_clock_type() == stamp.get_clock_type() && sel.frame == frame_id;
+    if (is_new_msg || !same_item) {
       data = sel.data;        // single deep copy (intentional)
       frame_id = sel.frame;
       stamp = sel.stamp;
       valid = true;           // "valid" means "usable / not too old", not "TF ok"
       new_data = true;
-    } else if (newest_idx) {
-      const auto & sel = items[*newest_idx];
-      data = sel.data;        // single deep copy (intentional)
-      frame_id = sel.frame;
-      stamp = sel.stamp;
-      valid = true;
-      new_data = true;
-    } else {
-      // Defensive: should not happen because items is non-empty.
-      return;
     }
 
     // ------------------------------------------------------------------
@@ -347,6 +350,9 @@ public:
   /// \return True if new data was stored (to trigger processing).
   bool cycle_rt([[maybe_unused]] std::shared_ptr<NavState> nav_state) override;
 
+  /// \brief The perception this handler keeps up to date.
+  std::shared_ptr<PerceptionBase> get_perception() const override {return perception_data_;}
+
 private:
   /// \brief pointer to the perception data
   std::shared_ptr<PointPerception> perception_data_ {nullptr};
@@ -377,15 +383,18 @@ using PointPerceptions =
 
 /// \brief Retrieves the latest timestamp among a set of point-based perceptions.
 /// \param perceptions Container of point-based perceptions.
-/// \return The most recent timestamp found in \p perceptions, or a default-constructed \c rclcpp::Time if \p perceptions is empty.
+/// \return The most recent timestamp found in \p perceptions, or a default-constructed
+/// \c rclcpp::Time if \p perceptions is empty.
 rclcpp::Time get_latest_point_perceptions_stamp(const PointPerceptions & perceptions);
 
 /// \class PointPerceptionsOpsView
-/// \brief Provides efficient, non-destructive, chainable operations over a set of point-based perceptions.
+/// \brief Provides efficient, non-destructive, chainable operations over a set of point-based
+/// perceptions.
 ///
-/// This view enables filtering, downsampling, fusion, and dimensional collapsing across multiple point clouds
-/// without duplicating the underlying perceptions. Most operations work lazily by keeping index-based selections
-/// and transformation options, and only materialize a new point cloud when required (for example in as_points()).
+/// This view enables filtering, downsampling, fusion, and dimensional collapsing across multiple
+/// point clouds without duplicating the underlying perceptions. Most operations work lazily by
+/// keeping index-based selections and transformation options, and only materialize a new point
+/// cloud when required (for example in as_points()).
 class PointPerceptionsOpsView
 {
 public:
@@ -500,15 +509,10 @@ public:
   /// \return Concatenated point cloud.
   pcl::PointCloud<pcl::PointXYZ> as_points() const;
 
-  /// \brief Retrieves the filtered point cloud for a specific perception.
-  /// \param idx Index of the target perception in the underlying container.
-  /// \return Const reference to the filtered point cloud.
-  const pcl::PointCloud<pcl::PointXYZ> & as_points(int idx) const;
-
   /// \brief Configures fusion of all perceptions into a common frame.
   ///
-  /// This method does not immediately build a fused point cloud. Instead, it stores the target frame
-  /// and the required transforms so that subsequent operations (for example filter) and final
+  /// This method does not immediately build a fused point cloud. Instead, it stores the target
+  /// frame and the required transforms so that subsequent operations (for example filter) and final
   /// materialization (as_points()) work in \p target_frame without duplicating the underlying data.
   ///
   /// \param target_frame Frame ID to which all clouds are conceptually transformed.
@@ -516,12 +520,16 @@ public:
   /// \param exact_time If \c true, TF lookups use the exact timestamp of each perception;
   ///        if \c false (default), the most recent available transform is used.
   /// \return Reference to \c *this to allow chaining.
+  ///
+  /// A perception whose transform cannot be obtained is left out of filter() and as_points()
+  /// until a later fuse() gets it: its points are not in \p target_frame.
   PointPerceptionsOpsView & fuse(const std::string & target_frame, bool exact_time = false);
 
-  /// \brief Configures fusion of all perceptions into a common frame, returning the effective stamp.
+  /// \brief Configures fusion of all perceptions into a common frame, returning the effective
+  /// stamp.
   ///
-  /// This method does not immediately build a fused point cloud. Instead, it stores the target frame
-  /// and the required transforms so that subsequent operations (for example filter) and final
+  /// This method does not immediately build a fused point cloud. Instead, it stores the target
+  /// frame and the required transforms so that subsequent operations (for example filter) and final
   /// materialization (as_points()) work in \p target_frame without duplicating the underlying data.
   ///
   /// The effective timestamp used for TF lookups is returned via the \p stamp parameter.
@@ -529,7 +537,8 @@ public:
   /// If \p exact_time is \c true, \p stamp is set to the timestamp of the most recent perception
   /// among those being fused; otherwise, it is set to the time at which the TF lookup is performed.
   /// \param target_frame Frame ID to which all clouds are conceptually transformed.
-  /// \param stamp Reference to a \c rclcpp::Time variable where the effective timestamp will be stored.
+  /// \param stamp Reference to a \c rclcpp::Time variable where the effective timestamp will be
+  /// stored.
   /// \param exact_time If \c true, TF lookups use the exact timestamp of each perception;
   ///        if \c false (default), the most recent available transform is used.
   /// \return Reference to \c *this to allow chaining.
@@ -572,10 +581,16 @@ private:
   std::vector<pcl::PointIndices> indices_;     ///< Filtered indices per perception.
 
   // Lazy fusion state
-  bool has_target_frame_ {false};              ///< True if a common target frame has been configured.
-  std::string target_frame_;                   ///< Target frame configured by fuse().
-  std::vector<tf2::Transform> tf_transforms_;  ///< Cached transforms from perception frame to target frame.
-  std::vector<bool> tf_valid_;                 ///< True if corresponding transform is valid.
+  /// True if a common target frame has been configured.
+  bool has_target_frame_ {false};
+  /// Target frame configured by fuse().
+  std::string target_frame_;
+  /// Cached transforms from perception frame to target frame.
+  std::vector<tf2::Transform> tf_transforms_;
+  /// True if corresponding transform is valid.
+  std::vector<bool> tf_valid_;
+  /// True if the last fuse() could not get the perception's transform: it is left out.
+  std::vector<bool> tf_failed_;
 
   // Lazy collapse state
   bool collapse_x_ {false};                    ///< Collapse X dimension if true.
@@ -590,11 +605,8 @@ private:
   double post_max_[3] {0.0, 0.0, 0.0};
   bool use_post_min_[3] {false, false, false};
   bool use_post_max_[3] {false, false, false};
-
-  // Temporary storage for as_points(int)
-  mutable pcl::PointCloud<pcl::PointXYZ> tmp_single_cloud_;
 };
 
 }  // namespace easynav
 
-#endif  // EASYNAV_SENSORS_TYPES__POINTPERCEPTIONS_HPP_
+#endif  // EASYNAV_SENSORS__TYPES__POINTPERCEPTION_HPP_

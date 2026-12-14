@@ -16,19 +16,20 @@
 /// \brief Defines data structures and utilities for representing and processing GNSS perceptions.
 ///
 /// This file contains the definition of the GNSSPerception class, which holds GNSS sensor data,
-/// and the GNSSPerceptionHandler class, which handles subscriptions to GNSS messages and transforms them into
-/// GNSSPerception instances. It also defines an alias for a collection of such perceptions.
+/// and the GNSSPerceptionHandler class, which handles subscriptions to GNSS messages and transforms
+/// them into GNSSPerception instances. It also defines an alias for a collection of such
+/// perceptions.
 
-#ifndef EASYNAV_SENSORS_TYPES__GNSSPERCEPTIONS_HPP_
-#define EASYNAV_SENSORS_TYPES__GNSSPERCEPTIONS_HPP_
+#ifndef EASYNAV_SENSORS__TYPES__GNSSPERCEPTION_HPP_
+#define EASYNAV_SENSORS__TYPES__GNSSPERCEPTION_HPP_
 
+#include <mutex>
 #include <string>
 #include <vector>
+#include <memory>
 
 #include "sensor_msgs/msg/nav_sat_fix.hpp"
-
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
-
 #include "easynav_sensors/types/Perceptions.hpp"
 
 namespace easynav
@@ -68,19 +69,76 @@ public:
                 << " in frame [" << perception.frame_id
                 << "] with ts " << perception.stamp.seconds() << "\n";
             return ret.str();
-        });
+          });
         return true;
       }();
   }
 
+  GNSSPerception(const GNSSPerception & other)
+  {
+    std::lock_guard<std::mutex> lock(other.mutex_);
+    stamp = other.stamp;
+    frame_id = other.frame_id;
+    valid = other.valid;
+    new_data = other.new_data;
+    data = other.data;
+  }
+
+  GNSSPerception & operator=(const GNSSPerception & other)
+  {
+    if (this == &other) {
+      return *this;
+    }
+
+    std::scoped_lock lock(mutex_, other.mutex_);
+    stamp = other.stamp;
+    frame_id = other.frame_id;
+    valid = other.valid;
+    new_data = other.new_data;
+    data = other.data;
+
+    return *this;
+  }
+
   /// \brief GNSS data received from the sensor.
   sensor_msgs::msg::NavSatFix data;
+
+  /// \brief Atomically overwrites stamp/frame_id/data/valid from the subscription callback.
+  ///
+  /// Guards against a concurrent copy (e.g. via \c NavState::get_safe()) observing a
+  /// partially-updated object while this handler's RT-thread callback is writing.
+  void set_data(
+    const sensor_msgs::msg::NavSatFix & msg, const rclcpp::Time & msg_stamp,
+    const std::string & msg_frame_id)
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    stamp = msg_stamp;
+    frame_id = msg_frame_id;
+    new_data = true;
+    data = msg;
+    valid = true;
+  }
+
+  /// \brief Atomically reads and clears \ref new_data.
+  /// \return The value of \ref new_data before it was cleared.
+  bool consume_new_data()
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const bool had_new_data = new_data;
+    new_data = false;
+    return had_new_data;
+  }
+
+protected:
+  mutable std::mutex mutex_;
 };
 
 /// \class GNSSPerceptionHandler
-/// \brief Handles the creation and updating of GNSSPerception instances from sensor_msgs::msg::NavSatFix messages.
+/// \brief Handles the creation and updating of GNSSPerception instances from
+/// sensor_msgs::msg::NavSatFix messages.
 ///
-/// This class provides methods to register subscriptions to GNSS topics and update GNSSPerception objects.
+/// This class provides methods to register subscriptions to GNSS topics and update GNSSPerception
+/// objects.
 class GNSSPerceptionHandler : public PerceptionHandler
 {
 public:
@@ -97,6 +155,9 @@ public:
   /// @param nav_state Pointer to the NavState to store the sensor data.
   /// @return True if new data was stored (to trigger processing).
   bool cycle_rt([[maybe_unused]] std::shared_ptr<NavState> nav_state) override;
+
+  /// \brief The perception this handler keeps up to date.
+  std::shared_ptr<PerceptionBase> get_perception() const override {return perception_data_;}
 
 private:
   /// \brief pointer to the perception data
@@ -117,9 +178,10 @@ using GNSSPerceptions =
 
 /// @brief  Retrieves the latest timestamp among a set of GNSS perceptions.
 /// @param perceptions Container of GNSS perceptions.
-/// @return  The most recent timestamp found in \p perceptions, or a default-constructed \c rclcpp::Time if \p perceptions is empty.
+/// @return  The most recent timestamp found in \p perceptions, or a default-constructed
+/// \c rclcpp::Time if \p perceptions is empty.
 rclcpp::Time get_latest_gnss_perceptions_stamp(const GNSSPerceptions & perceptions);
 
 }  // namespace easynav
 
-#endif  // EASYNAV_SENSORS_TYPES__GNSSPERCEPTIONS_HPP_
+#endif  // EASYNAV_SENSORS__TYPES__GNSSPERCEPTION_HPP_

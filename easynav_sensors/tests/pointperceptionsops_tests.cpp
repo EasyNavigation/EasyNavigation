@@ -13,18 +13,23 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+<<<<<<< HEAD
 #include "gtest/gtest.h"
+=======
+
+>>>>>>> rolling
 #include <memory>
 #include <vector>
 #include <cmath>
 #include <thread>
 #include <chrono>
+#include <string>
 
+#include "gtest/gtest.h"
 #include "tf2_ros/transform_listener.hpp"
-
 #include "easynav_sensors/types/PointPerception.hpp"
 #include "easynav_common/RTTFBuffer.hpp"
-
+#include "easynav_common/TransformListener.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 
@@ -80,9 +85,7 @@ public:
   {
     if (with_listener) {
       // Disable TransformListener internal thread; tests control spinning explicitly if needed.
-      tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_, node_,
-                                                                                      /*spin_thread=*/
-          false);
+      tf_listener_ = easynav::make_transform_listener(*tf_buffer_, node_, /*spin_thread=*/ false);
       exec_ = std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
       exec_->add_node(node_->get_node_base_interface());
     }
@@ -352,12 +355,13 @@ TEST(PerceptionsOpsViewCtor, FromSinglePerception_FilterDownsampleCollapse)
   for (int x = -1; x <= 1; ++x) {
     for (int y = -1; y <= 1; ++y) {
       for (int z = -1; z <= 1; ++z) {
-        p.data.emplace_back(static_cast<float>(x),
-                            static_cast<float>(y),
-                            static_cast<float>(z));
+        p.data.emplace_back(
+          static_cast<float>(x),
+          static_cast<float>(y),
+          static_cast<float>(z));
       }
     }
-}
+  }
 
   easynav::PointPerceptionsOpsView view(p);
 
@@ -379,7 +383,7 @@ TEST(PerceptionsOpsViewCtor, FromSinglePerception_FilterDownsampleCollapse)
   ASSERT_EQ(collapsed.size(), 8u);
   for (const auto & pt : collapsed.points) {
     EXPECT_FLOAT_EQ(pt.z, 0.25f);
-}
+  }
 }
 
 TEST(PerceptionsOpsViewCtor, FromOneOfManyPerceptions_UseOneAndOperate)
@@ -403,7 +407,7 @@ TEST(PerceptionsOpsViewCtor, FromOneOfManyPerceptions_UseOneAndOperate)
   ASSERT_EQ(pts.size(), selected->data.size());
   for (std::size_t i = 0; i < pts.size(); ++i) {
     EXPECT_FLOAT_EQ(pts[i].x, selected->data[i].x);
-}
+  }
 
   // Apply filter
   view.filter({0.25, 0.25, 0.25}, {0.75, 0.75, 0.75});
@@ -497,11 +501,11 @@ TEST_F(PerceptionsOpsTest, FromSinglePerception_AddAndFuseWithTFDense)
   const int rings = 128;
   const int points_per_ring = 2000;
   for (int r = 0; r < rings; r++) {
-    float elev = -15.0f + 30.0f * (float(r) / float(rings));
+    float elev = -15.0f + 30.0f * (static_cast<float>(r) / static_cast<float>(rings));
     float elev_rad = elev * M_PI / 180.0f;
 
     for (int i = 0; i < points_per_ring; i++) {
-      float azim = float(i) * 0.18f;
+      float azim = static_cast<float>(i) * 0.18f;
       float azim_rad = azim * M_PI / 180.0f;
 
       float dist = 10.0f + 5.0f * std::sin(i * 0.002f);
@@ -517,11 +521,11 @@ TEST_F(PerceptionsOpsTest, FromSinglePerception_AddAndFuseWithTFDense)
   pcl::PointCloud<pcl::PointXYZ> dense_cloud_2;
   dense_cloud_2.reserve(250000);
   for (int r = 0; r < rings; r++) {
-    float elev = -15.0f + 30.0f * (float(r) / float(rings));
+    float elev = -15.0f + 30.0f * (static_cast<float>(r) / static_cast<float>(rings));
     float elev_rad = elev * M_PI / 180.0f;
 
     for (int i = 0; i < points_per_ring; i++) {
-      float azim = float(i) * 0.18f;
+      float azim = static_cast<float>(i) * 0.18f;
       float azim_rad = azim * M_PI / 180.0f;
 
       float dist = 10.0f + 5.0f * std::sin(i * 0.002f);
@@ -697,11 +701,11 @@ TEST_F(PerceptionsOpsTest, All_pipeline)
   const int rings = 128;
   const int points_per_ring = 2000;
   for (int r = 0; r < rings; r++) {
-    float elev = -15.0f + 30.0f * (float(r) / float(rings));
+    float elev = -15.0f + 30.0f * (static_cast<float>(r) / static_cast<float>(rings));
     float elev_rad = elev * M_PI / 180.0f;
 
     for (int i = 0; i < points_per_ring; i++) {
-      float azim = float(i) * 0.18f;
+      float azim = static_cast<float>(i) * 0.18f;
       float azim_rad = azim * M_PI / 180.0f;
 
       float dist = 10.0f + 5.0f * std::sin(i * 0.002f);
@@ -717,11 +721,11 @@ TEST_F(PerceptionsOpsTest, All_pipeline)
   pcl::PointCloud<pcl::PointXYZ> dense_cloud_2;
   dense_cloud_2.reserve(250000);
   for (int r = 0; r < rings; r++) {
-    float elev = -15.0f + 30.0f * (float(r) / float(rings));
+    float elev = -15.0f + 30.0f * (static_cast<float>(r) / static_cast<float>(rings));
     float elev_rad = elev * M_PI / 180.0f;
 
     for (int i = 0; i < points_per_ring; i++) {
-      float azim = float(i) * 0.18f;
+      float azim = static_cast<float>(i) * 0.18f;
       float azim_rad = azim * M_PI / 180.0f;
 
       float dist = 10.0f + 5.0f * std::sin(i * 0.002f);
@@ -799,7 +803,7 @@ TEST(PerceptionsOpsViewTests, CollapseEager_OwningView_ModifiesOwnedData)
 
   easynav::PointPerceptionsOpsView view(p);
 
-  view.collapse({NAN, NAN, 0.5}, /*lazy=*/false);
+  view.collapse({NAN, NAN, 0.5}, /*lazy=*/ false);
 
   auto collapsed = view.as_points();
   ASSERT_EQ(collapsed.size(), 2u);
@@ -832,7 +836,7 @@ TEST(PerceptionsOpsViewTests, CollapseEager_NonOwningView_Ignored)
 
   easynav::PointPerceptionsOpsView view(perceptions);
 
-  view.collapse({NAN, NAN, 0.5}, /*lazy=*/false);
+  view.collapse({NAN, NAN, 0.5}, /*lazy=*/ false);
 
   auto out = view.as_points();
   ASSERT_EQ(out.size(), 2u);
@@ -841,6 +845,224 @@ TEST(PerceptionsOpsViewTests, CollapseEager_NonOwningView_Ignored)
 
   EXPECT_FLOAT_EQ(perception->data[0].z, 0.9f);
   EXPECT_FLOAT_EQ(perception->data[1].z, 1.3f);
+}
+
+// fuse(exact_time): a stamp slightly ahead of the latest TF is extrapolated by RTTFBuffer;
+// without exact time, the latest TF is used whatever the perception stamp.
+class FuseExactTimeTest : public ::testing::Test
+{
+protected:
+  void SetUp() override
+  {
+    clock_type_ = tf_ctx_.node()->now().get_clock_type();
+    // ext_odom -> ext_sensor moving along x at 1 m/s, 50 Hz, from t0 to t0 + 1 s.
+    for (int i = 0; i <= 50; ++i) {
+      geometry_msgs::msg::TransformStamped tf;
+      tf.header.stamp = at(i * 0.02);
+      tf.header.frame_id = "ext_odom";
+      tf.child_frame_id = "ext_sensor";
+      tf.transform.translation.x = i * 0.02;
+      tf.transform.rotation.w = 1.0;
+      tf_ctx_.buffer()->setTransform(tf, "default_authority", false);
+    }
+  }
+
+  rclcpp::Time at(double offset) const
+  {
+    return rclcpp::Time(static_cast<int64_t>(std::llround((t0_ + offset) * 1e9)), clock_type_);
+  }
+
+  easynav::PointPerception perception_at(double offset) const
+  {
+    easynav::PointPerception p;
+    p.valid = true;
+    p.frame_id = "ext_sensor";
+    p.stamp = at(offset);
+    p.data.emplace_back(0.0f, 0.0f, 0.0f);
+    return p;
+  }
+
+  TfTestContext tf_ctx_;
+  rcl_clock_type_t clock_type_ {RCL_ROS_TIME};
+  const double t0_ {500.0};
+};
+
+TEST_F(FuseExactTimeTest, DefaultMaxIs50ms)
+{
+  EXPECT_EQ(tf_ctx_.buffer()->get_max_future_extrapolation().count(), 50'000'000);
+}
+
+TEST_F(FuseExactTimeTest, InsideHistoryUsesExactTime)
+{
+  auto p = perception_at(0.51);
+  easynav::PointPerceptionsOpsView view(p);
+  rclcpp::Time stamp;
+  view.fuse("ext_odom", stamp, true);
+  const auto cloud = view.as_points();
+  ASSERT_EQ(cloud.size(), 1u);
+  EXPECT_NEAR(cloud[0].x, 0.51, 1e-5);
+  EXPECT_EQ(stamp, at(0.51));
+}
+
+TEST_F(FuseExactTimeTest, SlightlyAheadIsExtrapolated)
+{
+  for (double ahead : {0.001, 0.01, 0.03, 0.05}) {
+    SCOPED_TRACE(ahead);
+    auto p = perception_at(1.0 + ahead);
+    easynav::PointPerceptionsOpsView view(p);
+    rclcpp::Time stamp;
+    view.fuse("ext_odom", stamp, true);
+    const auto cloud = view.as_points();
+    ASSERT_EQ(cloud.size(), 1u);
+    EXPECT_NEAR(cloud[0].x, 1.0 + ahead, 1e-5);  // Not the stale 1.0.
+    EXPECT_EQ(stamp, at(1.0 + ahead));
+  }
+}
+
+TEST_F(FuseExactTimeTest, NotExactTimeUsesLatestTF)
+{
+  auto p = perception_at(1.5);
+  easynav::PointPerceptionsOpsView view(p);
+  rclcpp::Time stamp;
+  view.fuse("ext_odom", stamp, false);
+  const auto cloud = view.as_points();
+  ASSERT_EQ(cloud.size(), 1u);
+  EXPECT_NEAR(cloud[0].x, 1.0, 1e-5);
+  EXPECT_EQ(stamp, at(1.0));
+}
+
+// A perception whose transform fails in fuse() is left out: its points are not in the target
+// frame (before, they came out untransformed, in the sensor frame).
+class FuseWithoutTfTest : public FuseExactTimeTest
+{
+protected:
+  easynav::PointPerception in_frame(const std::string & frame, double offset, float x) const
+  {
+    auto p = perception_at(offset);
+    p.frame_id = frame;
+    p.data.clear();
+    p.data.emplace_back(x, 0.0f, 0.0f);
+    return p;
+  }
+};
+
+TEST_F(FuseWithoutTfTest, UnknownFrameIsLeftOut)
+{
+  auto p = in_frame("ext_ghost", 0.5, 0.3f);
+  easynav::PointPerceptionsOpsView view(p);
+  view.fuse("ext_odom");
+  EXPECT_TRUE(view.as_points().empty());
+}
+
+TEST_F(FuseWithoutTfTest, MixedKeepsOnlyTransformed)
+{
+  auto ok = std::make_shared<easynav::PointPerception>(in_frame("ext_sensor", 0.5, 0.0f));
+  auto ghost = std::make_shared<easynav::PointPerception>(in_frame("ext_ghost", 0.5, 7.0f));
+  easynav::PointPerceptions perceptions {ok, ghost};
+  easynav::PointPerceptionsOpsView view(perceptions);
+  const auto cloud = view.fuse("ext_odom").as_points();
+  ASSERT_EQ(cloud.size(), 1u);
+  EXPECT_NEAR(cloud[0].x, 1.0, 1e-5);  // ext_sensor's latest TF: x = 1.0
+}
+
+TEST_F(FuseWithoutTfTest, AlreadyInTargetFrameKeptAsIs)
+{
+  auto in_target = std::make_shared<easynav::PointPerception>(in_frame("ext_odom", 0.5, 2.5f));
+  auto ghost = std::make_shared<easynav::PointPerception>(in_frame("ext_ghost", 0.5, 7.0f));
+  easynav::PointPerceptions perceptions {in_target, ghost};
+  easynav::PointPerceptionsOpsView view(perceptions);
+  const auto cloud = view.fuse("ext_odom").as_points();
+  ASSERT_EQ(cloud.size(), 1u);
+  EXPECT_FLOAT_EQ(cloud[0].x, 2.5f);
+}
+
+TEST_F(FuseWithoutTfTest, EagerFilterLeavesItOut)
+{
+  auto p = in_frame("ext_ghost", 0.5, 0.3f);
+  easynav::PointPerceptionsOpsView view(p);
+  view.fuse("ext_odom").filter({-10.0, NAN, NAN}, {10.0, NAN, NAN}, false);
+  EXPECT_TRUE(view.as_points().empty());
+}
+
+TEST_F(FuseWithoutTfTest, LazyFilterLeavesItOut)
+{
+  auto p = in_frame("ext_ghost", 0.5, 0.3f);
+  easynav::PointPerceptionsOpsView view(p);
+  view.fuse("ext_odom").filter({-10.0, NAN, NAN}, {10.0, NAN, NAN});
+  EXPECT_TRUE(view.as_points().empty());
+}
+
+TEST_F(FuseWithoutTfTest, DoubleFuseLikeNavMapObstacleFilter)
+{
+  // fuse(robot) -> filter in robot frame -> fuse(map): the ghost never reaches the map.
+  auto ok = std::make_shared<easynav::PointPerception>(in_frame("ext_sensor", 0.5, 0.2f));
+  auto ghost = std::make_shared<easynav::PointPerception>(in_frame("ext_ghost", 0.5, 0.2f));
+  easynav::PointPerceptions perceptions {ok, ghost};
+  easynav::PointPerceptionsOpsView view(perceptions);
+  const auto cloud = view.fuse("ext_sensor")
+    .filter({-3.0, -3.0, NAN}, {3.0, 3.0, 1.2}, false)
+    .fuse("ext_odom")
+    .as_points();
+  ASSERT_EQ(cloud.size(), 1u);
+  EXPECT_NEAR(cloud[0].x, 1.2, 1e-5);
+}
+
+TEST_F(FuseWithoutTfTest, LaterFuseRecovers)
+{
+  auto p = in_frame("ext_late", 0.5, 0.3f);
+  easynav::PointPerceptionsOpsView view(p);
+  EXPECT_TRUE(view.fuse("ext_odom").as_points().empty());
+
+  geometry_msgs::msg::TransformStamped tf;
+  tf.header.stamp = at(0.5);
+  tf.header.frame_id = "ext_odom";
+  tf.child_frame_id = "ext_late";
+  tf.transform.translation.x = 2.0;
+  tf.transform.rotation.w = 1.0;
+  tf_ctx_.buffer()->setTransform(tf, "default_authority", true);
+
+  const auto cloud = view.fuse("ext_odom").as_points();
+  ASSERT_EQ(cloud.size(), 1u);
+  EXPECT_NEAR(cloud[0].x, 2.3, 1e-5);
+}
+
+TEST_F(FuseWithoutTfTest, TooFarAheadIsLeftOut)
+{
+  // Beyond the 50 ms extrapolation the exact-time lookup fails.
+  for (double ahead : {0.06, 0.2, 5.0}) {
+    SCOPED_TRACE(ahead);
+    auto p = perception_at(1.0 + ahead);
+    easynav::PointPerceptionsOpsView view(p);
+    view.fuse("ext_odom", true);
+    EXPECT_TRUE(view.as_points().empty());
+  }
+}
+
+TEST_F(FuseWithoutTfTest, MixedAheadKeepsOnlyUsable)
+{
+  auto ok = std::make_shared<easynav::PointPerception>(perception_at(1.02));
+  auto late = std::make_shared<easynav::PointPerception>(perception_at(1.5));
+  easynav::PointPerceptions perceptions {ok, late};
+  easynav::PointPerceptionsOpsView view(perceptions);
+  rclcpp::Time stamp;
+  const auto cloud = view.fuse("ext_odom", stamp, true).as_points();
+  ASSERT_EQ(cloud.size(), 1u);
+  EXPECT_NEAR(cloud[0].x, 1.02, 1e-5);
+  EXPECT_EQ(stamp, at(1.02));
+}
+
+TEST_F(FuseWithoutTfTest, AddAfterFuseKeepsItsPoints)
+{
+  // add() after fuse(): the new points are taken as they are, as before.
+  auto p = in_frame("ext_ghost", 0.5, 0.3f);
+  easynav::PointPerceptionsOpsView view(p);
+  view.fuse("ext_odom");
+  pcl::PointCloud<pcl::PointXYZ> extra;
+  extra.push_back(pcl::PointXYZ(4.0f, 0.0f, 0.0f));
+  view.add(extra, "ext_odom", at(0.5));
+  const auto cloud = view.as_points();
+  ASSERT_EQ(cloud.size(), 1u);
+  EXPECT_FLOAT_EQ(cloud[0].x, 4.0f);
 }
 
 TEST_F(PerceptionsOpsTest, FilterPostFuse_Lazy_AppliesInTargetFrame)
@@ -908,7 +1130,7 @@ TEST_F(PerceptionsOpsTest, FilterPostFuse_Eager_AppliesInTargetFrame)
 
   auto cloud = view
     .fuse("odom")
-    .filter({0.5, NAN, NAN}, {NAN, NAN, NAN}, /*lazy_post_fuse=*/false)
+    .filter({0.5, NAN, NAN}, {NAN, NAN, NAN}, /*lazy_post_fuse=*/ false)
     .as_points();
 
   ASSERT_EQ(cloud.size(), 1u);
@@ -948,7 +1170,7 @@ TEST_F(PerceptionsOpsTest, Filter_PreAndPostFuse_EagerCombination)
     // Fuse to "odom"
     .fuse("odom")
     // post-fuse eager filter: x >= 1.5 in odom
-    .filter({1.5, NAN, NAN}, {NAN, NAN, NAN}, /*lazy_post_fuse=*/false)
+    .filter({1.5, NAN, NAN}, {NAN, NAN, NAN}, /*lazy_post_fuse=*/ false)
     .as_points();
 
   ASSERT_EQ(cloud.size(), 1u);
@@ -967,7 +1189,7 @@ TEST(PerceptionsOpsViewTests, CollapseLazy_DoesNotAffectIntermediateFilter)
   easynav::PointPerceptionsOpsView view(p);
 
   // Collapse lazy Z=1.0
-  view.collapse({NAN, NAN, 1.0}, /*lazy=*/true);
+  view.collapse({NAN, NAN, 1.0}, /*lazy=*/ true);
 
   // Filter in z [1.0, 1.0] in sensor frame: applied to original z (0.9 and 1.3),
   // so both points are discarded.

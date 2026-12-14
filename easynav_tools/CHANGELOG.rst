@@ -2,13 +2,34 @@
 Changelog for package easynav_tools
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+<<<<<<< HEAD
 0.4.0 (2026-07-26)
+=======
+0.5.2 (2026-12-02)
+------------------
+
+0.5.1 (2026-10-21)
+------------------
+* Enable cpplint and copyright linters
+* Contributors: Francisco Martín Rico
+
+0.5.0 (2026-10-08)
+------------------
+* TUI panels and documentation
+* Pause and resume of the navigation
+* Fixed races at NavState and the log name with namespaces
+* Conda packages with pixi (pixi-build-ros)
+* Contributors: Francisco Martín Rico
+
+0.4.2 (2026-07-26)
+>>>>>>> rolling
 ------------------
 * Try fix Python tests
 * Add default group. Add debug info
 * Merge rolling (coverage changes) into refactor_perception
 * Increase coverage
 * GPLv3 -> Apache 2.0
+<<<<<<< HEAD
 * Update changelogs and bump version
 * Merge rolling into kilted and fix build issues
 * Contributors: Francisco Martín Rico, Francisco Miguel Moreno, jagutic
@@ -27,6 +48,12 @@ Changelog for package easynav_tools
 * Add missing dependencies
 * Contributors: Francisco Martín Rico, Francisco Miguel Moreno
 
+=======
+* Goal tolerances to the nav_state
+* Add missing dependencies
+* Contributors: Francisco Martín Rico, Francisco Miguel Moreno, jagutic
+
+>>>>>>> rolling
 0.1.4 (2025-10-16)
 ------------------
 * Merge kilted version bump into rolling

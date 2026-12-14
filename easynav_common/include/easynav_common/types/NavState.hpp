@@ -20,23 +20,27 @@
 /// where values can be of any type and stored/retrieved via smart pointers.
 /// It is designed for concurrent, type-safe access in robotics applications.
 
-#ifndef EASYNAV__TYPES__NAVSTATE_HPP_
-#define EASYNAV__TYPES__NAVSTATE_HPP_
+#ifndef EASYNAV_COMMON__TYPES__NAVSTATE_HPP_
+#define EASYNAV_COMMON__TYPES__NAVSTATE_HPP_
 
+#include <execinfo.h>
+#include <cxxabi.h>
+
+#include <algorithm>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <stdexcept>
 #include <sstream>
 #include <type_traits>
 #include <iostream>
 #include <functional>
-#include <execinfo.h>
 #include <typeinfo>
-#include <cxxabi.h>
-#include <execinfo.h>
+#include <vector>
+#include <set>
 
 namespace easynav
 {
@@ -100,7 +104,8 @@ public:
   /// \tparam T Value type. Must be copy-assignable.
   /// \param key Key associated with the value.
   /// \param value Value to store (copied into internal storage).
-  /// \throws std::runtime_error If \p key exists with a different stored type; includes a stack trace.
+  /// \throws std::runtime_error If \p key exists with a different stored type; includes a stack
+  /// trace.
   template<typename T>
   void set(const std::string & key, const T & value)
   {
@@ -134,7 +139,8 @@ public:
   /// \tparam T Value type.
   /// \param key Key associated with the value.
   /// \param value_ptr Shared pointer to the value to store.
-  /// \throws std::runtime_error If \p key exists with a different stored type; includes a stack trace.
+  /// \throws std::runtime_error If \p key exists with a different stored type; includes a stack
+  /// trace.
   template<typename T>
   void set(const std::string & key, const std::shared_ptr<T> value_ptr)
   {
@@ -159,14 +165,16 @@ public:
     }
   }
 
-  /// \brief Sets a new group of values as a list of strings. It aslo stores the group keys as a value for introspection/debugging purposes.
-  /// The group consists of a vector of keys, where each key points to a NavState element.
+  /// \brief Sets a new group of values as a list of strings. It aslo stores the group keys as a
+  /// value for introspection/debugging purposes. The group consists of a vector of keys, where each
+  /// key points to a NavState element.
   ///
   /// If \p key does not exist, a new list is created and stored.
   /// If \p key exists, the stored list is overwritten in place.
   ///
   /// \param key Key associated with the group.
-  /// \param group_keys Value to store. The list of other keys in the NavState that compose this group.
+  /// \param group_keys Value to store. The list of other keys in the NavState that compose this
+  /// group.
   void set_group(const std::string & key, const std::vector<std::string> & group_keys)
   {
     std::lock_guard<std::mutex> lock(group_mutex_);
@@ -204,6 +212,46 @@ public:
 
     auto ptr = std::static_pointer_cast<T>(it->second);
     return *ptr;
+  }
+
+  /// \brief Retrieves a snapshot copy of the stored value of type \p T for \p key.
+  ///
+  /// Unlike \ref get(), which returns a reference to the object owned by the internal
+  /// \c std::shared_ptr<T> (only valid for as long as no other thread calls \ref set() on the
+  /// same key), this makes the copy of \p T while \ref state_mutex_ is still held, so the
+  /// returned value is a stable, independent snapshot regardless of concurrent writers.
+  ///
+  /// Use this instead of \ref get() whenever the key can be written from a different thread
+  /// than the one calling this method (for example, values crossing the RT / non-RT boundary,
+  /// such as "path", "goals", "robot_pose" or "navigation_state"). Prefer \ref get() when the
+  /// writer and reader are known to run on the same thread (for example, most maps stored by a
+  /// maps manager and consumed by a localizer/planner on the non-RT cycle) to avoid paying an
+  /// unnecessary copy for potentially large values.
+  ///
+  /// \tparam T Expected stored type.
+  /// \param key Key to retrieve.
+  /// \return An independent copy of the stored \p T.
+  /// \throws std::runtime_error If \p key is missing or the stored type does not match \p T.
+  template<typename T>
+  T get_safe(const std::string & key) const
+  {
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    auto it = values_.find(key);
+
+    if (it == values_.end()) {
+      throw std::runtime_error("Key not found in get_safe: " + key);
+    }
+
+    if (types_.at(key) != typeid(T).hash_code()) {
+      std::ostringstream oss;
+      oss << "Type mismatch in get_safe(\"" << key << "\")\n"
+          << "  stored type   : " << type_names_.at(key) << "\n"
+          << "  requested type: " << demangle(typeid(T).name());
+      throw std::runtime_error(oss.str());
+    }
+
+    auto ptr = std::static_pointer_cast<T>(it->second);
+    return *ptr;  // copy made while state_mutex_ is still held
   }
 
   /// \brief Retrieves the shared_ptr to the stored value of type \p T for \p key.
@@ -371,6 +419,32 @@ public:
     return groups_.find(key) != groups_.end();
   }
 
+  /// \brief Adds \p key to the group \p group_key (created if missing), atomically: safe when
+  /// several threads add members to the same group. Nothing happens if it is already a member.
+  void add_to_group(const std::string & group_key, const std::string & key)
+  {
+    std::lock_guard<std::mutex> lock(group_mutex_);
+    auto & members = groups_[group_key];
+    if (std::find(members.begin(), members.end(), key) != members.end()) {
+      return;
+    }
+    members.push_back(key);
+    set<std::vector<std::string>>(group_key, members);
+  }
+
+  /// \brief Member keys of \p group_key, as recorded by \ref set_group() (without dereferencing
+  /// them). Useful to grow a group incrementally.
+  /// \return The member keys, or an empty vector if the group does not exist.
+  std::vector<std::string> get_group_keys(const std::string & group_key) const
+  {
+    std::lock_guard<std::mutex> lock(group_mutex_);
+    auto it = groups_.find(group_key);
+    if (it == groups_.end()) {
+      return {};
+    }
+    return it->second;
+  }
+
   /// \brief Type alias for a generic printer functor used by \ref debug_string().
   ///
   /// The functor receives the stored value as a \c std::shared_ptr<void>
@@ -388,7 +462,9 @@ public:
         auto typed_ptr = std::static_pointer_cast<T>(base_ptr);
         return printer(*typed_ptr);
       };
-    type_printers_[typeid(T).hash_code()] = wrapper;
+    auto & registry = printer_registry();
+    std::lock_guard<std::mutex> lock(registry.mutex);
+    registry.printers[typeid(T).hash_code()] = wrapper;
   }
 
   /// \brief Generates a human-readable dump of all stored keys and values.
@@ -398,18 +474,46 @@ public:
   /// \return Multi-line string with one entry per key.
   std::string debug_string() const
   {
+    // Snapshot under the lock, format outside it (printers may be slow).
+    struct Entry
+    {
+      std::string key;
+      std::shared_ptr<void> ptr;
+      std::optional<size_t> type;
+    };
+    std::vector<Entry> entries;
+    {
+      std::lock_guard<std::mutex> lock(state_mutex_);
+      entries.reserve(values_.size());
+      for (const auto & [key, ptr] : values_) {
+        const auto type_it = types_.find(key);
+        entries.push_back(
+          {key, ptr, type_it != types_.end() ? std::optional(type_it->second) : std::nullopt});
+      }
+    }
+    // Sorted keys: stable, readable output.
+    std::sort(
+      entries.begin(), entries.end(),
+      [](const Entry & a, const Entry & b) {return a.key < b.key;});
+
     std::stringstream ss;
-    for (const auto & kv : values_) {
-      ss << kv.first << " = ";
-      auto ptr = kv.second;
+    for (const auto & [key, ptr, type] : entries) {
+      ss << key << " = ";
       if (ptr) {
-        auto type_it = types_.find(kv.first);
-        if (type_it != types_.end()) {
-          auto printer_it = type_printers_.find(type_it->second);
-          if (printer_it != type_printers_.end()) {
-            ss << "[" << ptr.get() << "] : " << printer_it->second(ptr);
+        if (type) {
+          AnyPrinter printer;
+          {
+            auto & registry = printer_registry();
+            std::lock_guard<std::mutex> lock(registry.mutex);
+            const auto printer_it = registry.printers.find(*type);
+            if (printer_it != registry.printers.end()) {
+              printer = printer_it->second;
+            }
+          }
+          if (printer) {
+            ss << "[" << ptr.get() << "] : " << printer(ptr);
           } else {
-            ss << "[" << ptr.get() << "] : " << type_it->second << "]";
+            ss << "[" << ptr.get() << "] : " << *type << "]";
           }
         } else {
           ss << "[" << ptr.get() << "] : unknown]";
@@ -426,9 +530,9 @@ public:
   /// \note Intended for debugging in exception contexts.
   static void print_stacktrace()
   {
-    void *array[50];
+    void * array[50];
     int size = backtrace(array, 50);
-    char **strings = backtrace_symbols(array, size);
+    char ** strings = backtrace_symbols(array, size);
     std::cerr << "\nStack trace:\n";
     for (int i = 0; i < size; ++i) {
       std::cerr << strings[i] << std::endl;
@@ -468,7 +572,8 @@ private:
   /// \brief Internal storage of values as type-erased shared pointers.
   mutable std::unordered_map<std::string, std::shared_ptr<void>> values_;
 
-  /// \brief Group of NavState values, indexed by their keys. Useful to get multiple sensors together.
+  /// \brief Group of NavState values, indexed by their keys. Useful to get multiple sensors
+  /// together.
   mutable std::unordered_map<std::string, std::vector<std::string>> groups_;
 
   /// \brief Stored type hash (from \c typeid(T).hash_code()) per key.
@@ -478,9 +583,25 @@ private:
   mutable std::unordered_map<std::string, std::string> type_names_;
 
   /// \brief Registry of type-hash -> printer functors used by \ref debug_string().
-  static inline std::unordered_map<size_t, AnyPrinter> type_printers_;
+  struct PrinterRegistry
+  {
+    std::mutex mutex;
+    std::unordered_map<size_t, AnyPrinter> printers;
+  };
+
+  /// \brief Process-wide printer registry.
+  ///
+  /// It is deliberately never destroyed. Plugins register printers whose code lives in their
+  /// own shared library, and those libraries are unloaded (class_loader does it from its own
+  /// static destructors) before the static destructors of this library run at exit. Destroying
+  /// the std::function objects then would call code that is no longer mapped.
+  static PrinterRegistry & printer_registry()
+  {
+    static PrinterRegistry * const registry = new PrinterRegistry();
+    return *registry;
+  }
 };
 
 }  // namespace easynav
 
-#endif  // EASYNAV__TYPES__NAVSTATE_HPP_
+#endif  // EASYNAV_COMMON__TYPES__NAVSTATE_HPP_

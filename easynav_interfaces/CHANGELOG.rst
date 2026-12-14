@@ -2,6 +2,7 @@
 Changelog for package easynav_interfaces
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+<<<<<<< HEAD
 0.4.0 (2026-07-26)
 ------------------
 * GPLv3 -> Apache 2.0
@@ -25,6 +26,28 @@ Changelog for package easynav_interfaces
 * Merge branch 'jazzy' into rolling
 * Contributors: Francisco Martín Rico
 
+=======
+0.5.2 (2026-12-02)
+------------------
+
+0.5.1 (2026-10-21)
+------------------
+
+0.5.0 (2026-10-08)
+------------------
+* Pause and resume of the navigation
+* Heartbeat message (real-time cycle monitoring)
+* SafetyStatus message (safety channel)
+* Conda packages with pixi (pixi-build-ros)
+* Contributors: Francisco Martín Rico
+
+0.4.2 (2026-07-26)
+------------------
+* GPLv3 -> Apache 2.0
+* Hotfix: Remove remaining C++20/23 features
+* Contributors: Francisco Martín Rico, Francisco Miguel Moreno
+
+>>>>>>> rolling
 0.1.4 (2025-10-16)
 ------------------
 * Merge kilted version bump into rolling

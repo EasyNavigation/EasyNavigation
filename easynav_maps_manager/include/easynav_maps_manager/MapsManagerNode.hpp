@@ -14,16 +14,18 @@
 // limitations under the License.
 
 /// \file
-/// \brief Declaration of the MapsManagerNode class, a ROS 2 lifecycle node for map handling in Easy Navigation.
+/// \brief Declaration of the MapsManagerNode class, a ROS 2 lifecycle node for map handling in Easy
+/// Navigation.
 
-#ifndef EASYNAV_MAPSMANAGER__MAPSMANAGERNODE_HPP_
-#define EASYNAV_MAPSMANAGER__MAPSMANAGERNODE_HPP_
+#ifndef EASYNAV_MAPS_MANAGER__MAPSMANAGERNODE_HPP_
+#define EASYNAV_MAPS_MANAGER__MAPSMANAGERNODE_HPP_
+
+#include <memory>
 
 #include "rclcpp/macros.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
-
 #include "easynav_core/MapsManagerBase.hpp"
-#include "pluginlib/class_loader.hpp"
+#include "easynav_core/PluginSwitcher.hpp"
 
 namespace easynav
 {
@@ -100,13 +102,11 @@ public:
   void cycle(std::shared_ptr<NavState> nav_state);
 
 private:
-  /// @brief Plugin loader for map manager implementations.
-  std::unique_ptr<pluginlib::ClassLoader<MapsManagerBase>> maps_manager_loader_;
-
-  /// @brief Active map manager plugins.
-  std::vector<std::shared_ptr<MapsManagerBase>> maps_managers_;
+  /// @brief Owns the map manager plugins. To change them: deactivate, cleanup, set
+  /// "map_types" and configure again.
+  PluginSwitcher<MapsManagerBase> maps_managers_;
 };
 
 }  // namespace easynav
 
-#endif  // EASYNAV_MAPSMANAGER__MAPSMANAGERNODE_HPP_
+#endif  // EASYNAV_MAPS_MANAGER__MAPSMANAGERNODE_HPP_

@@ -4,7 +4,11 @@ ros_pkg_name = 'easynav_support_py'
 py_modules_pkg = 'easynav_goalmanager_py'
 setup(
     name=ros_pkg_name,
+<<<<<<< HEAD
     version='0.4.0',
+=======
+    version='0.5.2',
+>>>>>>> rolling
     packages=[py_modules_pkg],
     data_files=[
         ('share/ament_index/resource_index/packages',

@@ -5,8 +5,6 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-set(CMAKE_BUILD_TYPE DEBUG)
-
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
@@ -21,6 +19,7 @@ find_package(PCL REQUIRED COMPONENTS common io)
 find_package(pcl_conversions REQUIRED)
 find_package(cv_bridge REQUIRED)
 find_package(pluginlib REQUIRED)
+find_package(diagnostic_msgs REQUIRED)
 
 set(dependencies
   rclcpp::rclcpp
@@ -49,18 +48,26 @@ target_include_directories(${PROJECT_NAME} PUBLIC
   ${PCL_INCLUDE_DIRS}
   ${pcl_conversions_INCLUDE_DIRS}
 )
+# pcl_conversions exports a CMake target only since 2.8 (Kilted); older ones, variables
+target_include_directories(${PROJECT_NAME} SYSTEM PUBLIC ${pcl_conversions_INCLUDE_DIRS})
 target_link_libraries(${PROJECT_NAME} PUBLIC
   rclcpp::rclcpp
   rclcpp_lifecycle::rclcpp_lifecycle
   easynav_common::easynav_common
   tf2_ros::tf2_ros
   tf2_geometry_msgs::tf2_geometry_msgs
+<<<<<<< HEAD
+=======
+  ${pcl_conversions_TARGETS}
+  ${pcl_conversions_LIBRARIES}
+>>>>>>> rolling
   cv_bridge::cv_bridge
   pluginlib::pluginlib
   ${sensor_msgs_TARGETS}
   ${vision_msgs_TARGETS}
   ${geometry_msgs_TARGETS}
   ${nav_msgs_TARGETS}
+  ${diagnostic_msgs_TARGETS}
   ${PCL_LIBRARIES}
 )
 
@@ -79,8 +86,6 @@ install(TARGETS
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
-  set(ament_cmake_copyright_FOUND TRUE)
-  set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
 
   find_package(ament_cmake_gtest REQUIRED)
@@ -111,6 +116,7 @@ ament_export_dependencies(
   pcl_conversions
   cv_bridge
   pluginlib
+  diagnostic_msgs
   PCL
 )
 ament_package()

@@ -2,6 +2,7 @@
 Changelog for package easynav_support_py
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+<<<<<<< HEAD
 0.4.0 (2026-07-26)
 ------------------
 * Merge remote-tracking branch 'origin/rolling' into rolling
@@ -21,6 +22,29 @@ Changelog for package easynav_support_py
 * Merge rolling features into kilted
 * Small fixes in Python Goal Manager
 * Contributors: Esther Aguado, Francisco Martín Rico, Francisco Miguel Moreno, estherag
+=======
+0.5.2 (2026-12-02)
+------------------
+
+0.5.1 (2026-10-21)
+------------------
+* Enable cpplint and copyright linters
+* Contributors: Francisco Martín Rico
+
+0.5.0 (2026-10-08)
+------------------
+* Pause and resume of the navigation
+* Fixed a crash in the error handling path
+* Conda packages with pixi (pixi-build-ros)
+* Contributors: Francisco Martín Rico
+
+0.4.2 (2026-07-26)
+------------------
+* Try fix Python tests
+* GPLv3 -> Apache 2.0
+* small fixes in py goal manager client
+* Contributors: Esther Aguado, Francisco Martín Rico, Francisco Miguel Moreno, estherag, jagutic
+>>>>>>> rolling
 
 0.1.4 (2025-10-16)
 ------------------

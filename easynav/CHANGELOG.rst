@@ -2,6 +2,7 @@
 Changelog for package easynav
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+<<<<<<< HEAD
 0.4.0 (2026-07-26)
 ------------------
 * GPLv3 -> Apache 2.0
@@ -27,6 +28,22 @@ Changelog for package easynav
 0.2.0 (2025-12-01)
 ------------------
 * Merge branch 'jazzy' into rolling
+=======
+0.5.2 (2026-12-02)
+------------------
+
+0.5.1 (2026-10-21)
+------------------
+
+0.5.0 (2026-10-08)
+------------------
+* Conda packages with pixi (pixi-build-ros)
+* Contributors: Francisco Martín Rico
+
+0.4.2 (2026-07-26)
+------------------
+* GPLv3 -> Apache 2.0
+>>>>>>> rolling
 * Contributors: Francisco Martín Rico
 
 0.1.4 (2025-10-16)
