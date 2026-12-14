@@ -13,14 +13,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-<<<<<<< HEAD
-#ifndef EASYNAV_COMMON__SINGLETON_H_
-#define EASYNAV_COMMON__SINGLETON_H_
-=======
 
 #ifndef EASYNAV_COMMON__SINGLETON_HPP_
 #define EASYNAV_COMMON__SINGLETON_HPP_
->>>>>>> rolling
 
 #include <mutex>
 #include <utility>

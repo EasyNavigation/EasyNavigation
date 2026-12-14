@@ -228,11 +228,7 @@ int main(int argc, char ** argv)
             "priority.", error.c_str());
         }
 
-<<<<<<< HEAD
-        tf2_ros::TransformListener tf_listener(*tf_buffer, tf_node, true);
-=======
         auto tf_listener = easynav::make_transform_listener(*tf_buffer, tf_node, true);
->>>>>>> rolling
 
         rclcpp::WallRate rate(rt_freq);
         while (!g_stop.load(std::memory_order_relaxed)) {

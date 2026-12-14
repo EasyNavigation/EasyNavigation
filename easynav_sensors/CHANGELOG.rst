@@ -2,9 +2,6 @@
 Changelog for package easynav_sensors
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-<<<<<<< HEAD
-0.4.0 (2026-07-26)
-=======
 0.5.2 (2026-12-02)
 ------------------
 * Point perceptions trigger the RT cycle only on new data: the localizer and controller no longer run at the RT loop rate, and expired data stays invalid (`#162 <https://github.com/EasyNavigation/EasyNavigation/issues/162>`_)
@@ -25,7 +22,6 @@ Changelog for package easynav_sensors
 * Contributors: Francisco Martín Rico, Francisco Miguel Moreno
 
 0.4.2 (2026-07-26)
->>>>>>> rolling
 ------------------
 * Prevent possible race condition in PointPerceptions
 * Fix out-of-bounds error in SensorsNode
@@ -43,44 +39,6 @@ Changelog for package easynav_sensors
 * Configure failure propagation
 * Mantain Perception Handler per sensor
 * Add sensors' PerceptionHandler as plugins
-<<<<<<< HEAD
-* Perception types and ops to easynav_sensors
-* GPLv3 -> Apache 2.0
-* Improve navstate print including the time
-* Add a base_footprint frame in TFInfo
-* Contributors: Francisco Martín Rico, Francisco Miguel Moreno, jagutic
-
-0.3.2 (2025-12-18)
-------------------
-* Hotfix: Remove remaining C++20/23 features
-* Contributors: Francisco Miguel Moreno
-
-0.3.1 (2025-12-17)
-------------------
-* TF Refactor
-* Unify TF configuration
-* Contributors: Francisco Martín Rico, Francisco Miguel Moreno
-
-0.3.0 (2025-12-01)
-------------------
-* Merge rolling features into kilted
-* Add vision_msgs/msg/Detection3DArray perception
-* Cleanup unused headers
-* Reshape execution and sensor handling
-* Finished collision checker
-* Optimize pointperceptionview
-* Refactor set_by_group to avoid runtime lookups
-* GNSS Support
-* Fix TF compilation warnings
-* Contributors: Francisco Martín Rico, Francisco Miguel Moreno
-
-0.2.0 (2025-12-01)
-------------------
-* Add vision_msgs/msg/Detection3DArray perception
-* Cleanup unused headers
-* Finished collision checker
-* Lazy update in PointPerceptions
-=======
 * Merge branch 'rolling' into refactor_perception
 * Perception types and ops to easynav_sensors
 * GPLv3 -> Apache 2.0
@@ -103,7 +61,6 @@ Changelog for package easynav_sensors
 * GNSS Support
 * Fix TF compilation warnings
 * Contributors: Francisco Martín Rico, Francisco Miguel Moreno, jagutic
->>>>>>> rolling
 
 0.1.4 (2025-10-16)
 ------------------

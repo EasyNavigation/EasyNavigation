@@ -13,11 +13,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-<<<<<<< HEAD
-#include "gtest/gtest.h"
-=======
 
->>>>>>> rolling
 #include <memory>
 #include <vector>
 #include <cmath>
