@@ -27,13 +27,25 @@ namespace easynav
 void
 MapsManagerBase::internal_update(NavState & nav_state)
 {
+  report_rate(nav_state);
   if (isTime2Run()) {
     EASYNAV_TRACE_NAMED_EVENT("MapsManagerBase::internal_update [" + get_plugin_name() + "]");
 
     // Save last execution time, even if triggered
     setRun();
 
-    update(nav_state);
+    try {
+      update(nav_state);
+    } catch (const std::exception & e) {
+      // A faulty plugin must not bring down EasyNav.
+      RCLCPP_ERROR_THROTTLE(
+        get_node()->get_logger(), *get_node()->get_clock(), 1000,
+        "Exception in update() of maps manager [%s]: %s", get_plugin_name().c_str(), e.what());
+    } catch (...) {
+      RCLCPP_ERROR_THROTTLE(
+        get_node()->get_logger(), *get_node()->get_clock(), 1000,
+        "Unknown exception in update() of maps manager [%s]", get_plugin_name().c_str());
+    }
   }
 }
 

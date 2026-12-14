@@ -19,16 +19,19 @@
 #ifndef EASYNAV_SYSTEM__GOALMANAGER_HPP_
 #define EASYNAV_SYSTEM__GOALMANAGER_HPP_
 
+#include <atomic>
+#include <cstdint>
+#include <memory>
+#include <string>
+
 #include "rclcpp/subscription.hpp"
 #include "rclcpp/publisher.hpp"
 #include "rclcpp/macros.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
-
 #include "easynav_interfaces/msg/navigation_control.hpp"
 #include "easynav_interfaces/msg/goal_manager_info.hpp"
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "nav_msgs/msg/goals.hpp"
-
 #include "easynav_common/types/NavState.hpp"
 
 namespace easynav
@@ -63,8 +66,8 @@ public:
   {
     /// Positional tolerance for x/y in meters.
     double position {0.03};
-    /// Positional tolerance for z axis in meters. Very big number as default.
-    double height {std::numeric_limits<double>::max()};
+    /// Positional tolerance for z axis in meters. Large default: height ignored.
+    double height {10000.0};
     /// Angular tolerance in radians for the yaw angle.
     double yaw {0.01};
   };
@@ -85,10 +88,22 @@ public:
   [[nodiscard]] inline nav_msgs::msg::Goals get_goals() const {return goals_;}
 
   /**
+   * @brief Revision of the goals: it changes whenever they do (new request, goal reached,
+   * cancel, end of the mission), whatever their stamps.
+   */
+  [[nodiscard]] inline uint64_t get_goals_revision() const {return goals_revision_;}
+
+  /**
    * @brief Get current internal goal state.
    * @return GoalManager::State value.
    */
   [[nodiscard]] inline State get_state() const {return state_;}
+
+  /**
+   * @brief Whether the current navigation (if any) is currently paused.
+   * @return True if paused.
+   */
+  [[nodiscard]] inline bool is_paused() const {return paused_;}
 
   /**
    * @brief Mark the current goal as successfully completed.
@@ -108,9 +123,23 @@ public:
   void set_error(const std::string & reason);
 
   /**
+   * @brief Holds or releases the mission's progress.
+   *
+   * While held, update() keeps publishing feedback but takes no goal as reached: the robot pose
+   * cannot be trusted (see SystemActions::hold_mission_progress()).
+   */
+  void set_progress_held(bool held);
+
+  /// @brief Whether the mission's progress is held (see set_progress_held()).
+  [[nodiscard]] bool is_progress_held() const {return progress_held_;}
+
+  /**
    * @brief Update internal logic, including preemption and timeout checks.
    */
   void update(NavState & nav_state);
+
+  /// @brief (Re)reads the parameters (on every configure: the GoalManager outlives cleanup).
+  void read_parameters(NavState & nav_state);
 
   /**
    * @brief Check if the robot is currently at the first goal.
@@ -127,14 +156,21 @@ public:
   );
 
 private:
+  /// @brief Locks \ref parent_node_, returning nullptr if the owning SystemNode has
+  /// already been destroyed.
+  rclcpp_lifecycle::LifecycleNode::SharedPtr get_node() const;
+
   /// @brief Lifecycle node.
-  rclcpp_lifecycle::LifecycleNode::SharedPtr parent_node_;
+  std::weak_ptr<rclcpp_lifecycle::LifecycleNode> parent_node_;
 
   /// @brief Goal tolerance (translation and rotation).
   GoalTolerance goal_tolerance_ {};
 
   /// @brief Currently active goals.
   nav_msgs::msg::Goals goals_;
+
+  /// @brief Incremented on every change of goals_ (see get_goals_revision()).
+  uint64_t goals_revision_ {0};
 
   /// @brief Publisher for goal control responses.
   rclcpp::Publisher<easynav_interfaces::msg::NavigationControl>::SharedPtr control_pub_;
@@ -191,6 +227,34 @@ private:
 
   /// @brief Internal goal state.
   State state_ {State::IDLE};
+
+  /// @brief Whether the current navigation is paused: EasyNav still runs its
+  /// full cycle, but SystemNode publishes zero velocity while this is true.
+  bool paused_ {false};
+
+  /// @brief Atomic: also released from a lifecycle transition (recovery system unloaded).
+  std::atomic<bool> progress_held_ {false};
+
+  /// @brief Value of "navigation_state" as last pushed to NavState by this class
+  /// (the sole writer of that key).
+  State last_synced_navigation_state_ {State::IDLE};
+
+  /// @brief Value of "navigation_paused" as last pushed to NavState by this
+  /// class (the sole writer of that key).
+  bool last_synced_paused_ {false};
+
+  /// @brief True once NavState's "goals" has been synced to an empty Goals() since
+  /// the last time goals_ became non-empty (see accept_request()).
+  bool goals_synced_empty_ {true};
+
+  /// @brief Latest GoalManagerInfo, updated every active cycle (published throttled).
+  easynav_interfaces::msg::GoalManagerInfo info_;
+
+  /// @brief A mission was accepted and its end (IDLE info) not yet published.
+  bool info_final_pending_ {false};
+
+  /// @brief Publishes the final (IDLE) info once the mission ends, unthrottled.
+  void publish_final_info();
 };
 
 }  // namespace easynav

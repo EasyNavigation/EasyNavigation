@@ -2,7 +2,27 @@
 Changelog for package easynav_localizer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+<<<<<<< HEAD
 0.4.0 (2026-07-26)
+=======
+0.5.2 (2026-12-02)
+------------------
+
+0.5.1 (2026-10-21)
+------------------
+* Enable cpplint and copyright linters
+* Contributors: Francisco Martín Rico
+
+0.5.0 (2026-10-08)
+------------------
+* Runtime reconfiguration of the localizer (PluginSwitcher)
+* Data age checks, and fault injection plugin (FaultyLocalizer)
+* Rate measurement restarts on activation
+* Conda packages with pixi (pixi-build-ros)
+* Contributors: Francisco Martín Rico
+
+0.4.2 (2026-07-26)
+>>>>>>> rolling
 ------------------
 * Register Odometry printer in base LocalizerNode
 * Remove nav_state write from dummy localizer
@@ -16,6 +36,7 @@ Changelog for package easynav_localizer
   - Add 11 tests for ControllerNode, 11 for PlannerNode, 12 for LocalizerNode, 10 for MapsManagerNode
   - All tests cover: node name, lifecycle transitions, plugin loading success/failure, cycle methods
 * GPLv3 -> Apache 2.0
+<<<<<<< HEAD
 * Contributors: Francisco Martín Rico, Francisco Miguel Moreno
 
 0.3.2 (2025-12-18)
@@ -43,6 +64,19 @@ Changelog for package easynav_localizer
 ------------------
 * Cleanup unused headers
 
+=======
+* Hotfix: Remove remaining C++20/23 features
+* Remove std::expected from MethodBase::initialize interface
+* TFInfo in RTTFBuffer
+* Add world frame
+* Tests and refactoring
+* TF Refactor
+* Merge with rolling
+* Cleanup unused headers
+* Make dummies' fake processing time independent from clock source
+* Contributors: Francisco Martín Rico, Francisco Miguel Moreno
+
+>>>>>>> rolling
 0.1.4 (2025-10-16)
 ------------------
 * Merge kilted version bump into rolling

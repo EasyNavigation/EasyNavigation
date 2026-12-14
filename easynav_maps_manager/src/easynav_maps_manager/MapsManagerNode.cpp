@@ -30,10 +30,9 @@ using namespace std::chrono_literals;
 
 MapsManagerNode::MapsManagerNode(
   const rclcpp::NodeOptions & options)
-: LifecycleNode("maps_manager_node", options)
+: LifecycleNode("maps_manager_node", options),
+  maps_managers_(*this, "easynav_core", "easynav::MapsManagerBase", "map_types", 0)
 {
-  maps_manager_loader_ = std::make_unique<pluginlib::ClassLoader<MapsManagerBase>>(
-    "easynav_core", "easynav::MapsManagerBase");
 }
 
 MapsManagerNode::~MapsManagerNode()
@@ -48,8 +47,7 @@ MapsManagerNode::~MapsManagerNode()
     trigger_transition(lifecycle_msgs::msg::Transition::TRANSITION_UNCONFIGURED_SHUTDOWN);
   }
 
-  maps_managers_.clear();
-  maps_manager_loader_.reset();
+  maps_managers_.release();
 }
 
 using CallbackReturnT = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
@@ -57,6 +55,7 @@ using CallbackReturnT = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterfac
 CallbackReturnT
 MapsManagerNode::on_configure([[maybe_unused]] const rclcpp_lifecycle::State & state)
 {
+<<<<<<< HEAD
   std::vector<std::string> map_types;
   declare_parameter("map_types", map_types);
   get_parameter("map_types", map_types);
@@ -97,11 +96,18 @@ MapsManagerNode::on_configure([[maybe_unused]] const rclcpp_lifecycle::State & s
   }
 
   return CallbackReturnT::SUCCESS;
+=======
+  return maps_managers_.configure() ? CallbackReturnT::SUCCESS : CallbackReturnT::FAILURE;
+>>>>>>> rolling
 }
 
 CallbackReturnT
 MapsManagerNode::on_activate([[maybe_unused]] const rclcpp_lifecycle::State & state)
 {
+  // The time inactive is not slowness
+  for (const auto & maps_manager : maps_managers_.get_all()) {
+    maps_manager->reset_rate_monitors();
+  }
   return CallbackReturnT::SUCCESS;
 }
 
@@ -114,25 +120,29 @@ MapsManagerNode::on_deactivate([[maybe_unused]] const rclcpp_lifecycle::State & 
 CallbackReturnT
 MapsManagerNode::on_cleanup([[maybe_unused]] const rclcpp_lifecycle::State & state)
 {
+  maps_managers_.release();
   return CallbackReturnT::SUCCESS;
 }
 
 CallbackReturnT
 MapsManagerNode::on_shutdown([[maybe_unused]] const rclcpp_lifecycle::State & state)
 {
+  maps_managers_.release();
   return CallbackReturnT::SUCCESS;
 }
 
 CallbackReturnT
 MapsManagerNode::on_error([[maybe_unused]] const rclcpp_lifecycle::State & state)
 {
+  maps_managers_.release();
   return CallbackReturnT::SUCCESS;
 }
 
 void
 MapsManagerNode::cycle(std::shared_ptr<NavState> nav_state)
 {
-  for (auto & map_manager : maps_managers_) {
+  // get_all() returns a copy, so the plugins stay alive for the whole cycle.
+  for (auto & map_manager : maps_managers_.get_all()) {
     map_manager->internal_update(*nav_state);
   }
 }

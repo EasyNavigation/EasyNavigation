@@ -2,7 +2,30 @@
 Changelog for package easynav_sensors
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+<<<<<<< HEAD
 0.4.0 (2026-07-26)
+=======
+0.5.2 (2026-12-02)
+------------------
+* Point perceptions trigger the RT cycle only on new data: the localizer and controller no longer run at the RT loop rate, and expired data stays invalid (`#162 <https://github.com/EasyNavigation/EasyNavigation/issues/162>`_)
+* Contributors: Francisco Martín Rico
+
+0.5.1 (2026-10-21)
+------------------
+* Do not force the Debug build type (`#141 <https://github.com/EasyNavigation/EasyNavigation/issues/141>`_)
+* Enable cpplint and copyright linters
+* Contributors: Francisco Martín Rico
+
+0.5.0 (2026-10-08)
+------------------
+* Better protection of sensor data, and perceptions invalidated after forget_time
+* Runtime reconfiguration support
+* Builds on Humble, Jazzy, Kilted, Lyrical and Rolling
+* Conda packages with pixi (pixi-build-ros)
+* Contributors: Francisco Martín Rico, Francisco Miguel Moreno
+
+0.4.2 (2026-07-26)
+>>>>>>> rolling
 ------------------
 * Prevent possible race condition in PointPerceptions
 * Fix out-of-bounds error in SensorsNode
@@ -20,6 +43,7 @@ Changelog for package easynav_sensors
 * Configure failure propagation
 * Mantain Perception Handler per sensor
 * Add sensors' PerceptionHandler as plugins
+<<<<<<< HEAD
 * Perception types and ops to easynav_sensors
 * GPLv3 -> Apache 2.0
 * Improve navstate print including the time
@@ -56,6 +80,30 @@ Changelog for package easynav_sensors
 * Cleanup unused headers
 * Finished collision checker
 * Lazy update in PointPerceptions
+=======
+* Merge branch 'rolling' into refactor_perception
+* Perception types and ops to easynav_sensors
+* GPLv3 -> Apache 2.0
+* Improve navstate print including the time
+* Update tests
+* Add a bas_footprint frame in TFInfo
+* Hotfix: Remove remaining C++20/23 features
+* Buffer in pointperceptions
+* TFInfo in RTTFBuffer
+* Final adjustments
+* TF Refactor
+* Add vision_msgs/msg/Detection3DArray perception
+* Cleanup unused headers
+* Remove queue_size param, set queues to 1
+* Fix typo in variable name
+* Finished collision checker
+* Lazy update in PointPerceptions
+* Refactor set_by_group to avoid runtime lookups
+* Add queue_size parameter
+* GNSS Support
+* Fix TF compilation warnings
+* Contributors: Francisco Martín Rico, Francisco Miguel Moreno, jagutic
+>>>>>>> rolling
 
 0.1.4 (2025-10-16)
 ------------------
