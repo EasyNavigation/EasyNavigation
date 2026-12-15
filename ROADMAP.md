@@ -82,7 +82,7 @@ Carried over:
 
 Proposed:
 
-- [ ] **RD041:** Release **EasyNav 0.5** (recovery system, velocity pipeline, safety) for **Jazzy**, **Kilted** and **Lyrical**, and port the recovery system to **Humble**
+- [x] **RD041:** Release **EasyNav 0.5** (recovery system, velocity pipeline, safety) for **Jazzy**, **Kilted** and **Lyrical**, and port the recovery system to **Humble**
 - [ ] **RD042:** Fault-injection **simulation scenarios** with `ros2_fault_injection` (sensor and TF drops and delays)
 - [ ] **RD043:** No middleware calls in the real-time cycle: `RTTFBuffer::publish()` and debug publications moved out of `update_rt()`
 - [ ] **RD044:** **Timing campaign** per release: worst-case execution time per cycle and plugin, under load, on reference hardware
@@ -94,7 +94,7 @@ Proposed:
 - [ ] **RD050:** Thread-safety review of the localizers (e.g. AMCL prediction and correction)
 - [ ] **RD055:** NavMap: incremental updates from live sensor data (dynamic obstacles on the mesh) and a NavMap-based collision check for the safety reflexes
 - [ ] **RD057:** Maps Manager plugin for **large maps**, possibly with fractal (multi-resolution) approximations
-- [ ] **RD058:** `RTTFBuffer` that **extrapolates transforms to the future**, so the real-time cycle does not wait for or use stale transforms
+- [x] **RD058:** `RTTFBuffer` that **extrapolates transforms to the future**, so the real-time cycle does not wait for or use stale transforms
 - [ ] **RD059:** Integrate a **Recovery Manager plugin** for the configuration and adaptation of the whole system
 - [ ] **RD060:** **Docking** behavior (approach, dock detection, docking and undocking with a charging station), with a **playground** to test it in simulation
 

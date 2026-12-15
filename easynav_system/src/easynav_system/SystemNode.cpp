@@ -15,6 +15,7 @@
 /// \file
 /// \brief Implementation of the SystemNode class.
 
+#include <algorithm>
 #include <cmath>
 #include <set>
 #include <string>
@@ -76,11 +77,17 @@ SystemNode::SystemNode(const rclcpp::NodeOptions & options)
   declare_parameter<std::string>("odom_frame", tf_info.odom_frame);
   declare_parameter<std::string>("map_frame", tf_info.map_frame);
   declare_parameter<std::string>("world_frame", tf_info.world_frame);
+  // TF lookups may extrapolate this far (s) beyond the latest TF; 0 disables it.
+  declare_parameter("tf_max_future_extrapolation", 0.05);
+  // History (s) used to estimate the twist when extrapolating.
+  declare_parameter("tf_extrapolation_window", 0.05);
 
   const RobotGeometry geometry;
   declare_parameter("robot_geometry.radius", geometry.radius);
   declare_parameter("robot_geometry.inscribed_radius", geometry.inscribed_radius);
   declare_parameter("robot_geometry.height", geometry.height);
+  // Polygon of the robot, [x1, y1, x2, y2, ...] in the robot frame; empty: a circle.
+  declare_parameter("robot_geometry.footprint", std::vector<double>{});
 
   safety_.declare_parameters(*this);
 
@@ -138,6 +145,18 @@ SystemNode::on_configure(const rclcpp_lifecycle::State & state)
   get_parameter("tf_prefix", tf_info.tf_prefix);
 
   RTTFBuffer::getInstance()->set_tf_info(tf_info);
+
+  const double max_extrapolation = get_parameter("tf_max_future_extrapolation").as_double();
+  const double extrapolation_window = get_parameter("tf_extrapolation_window").as_double();
+  RTTFBuffer::getInstance()->set_max_future_extrapolation(
+    tf2::durationFromSec(std::max(0.0, max_extrapolation)));
+  RTTFBuffer::getInstance()->set_extrapolation_window(
+    tf2::durationFromSec(extrapolation_window));
+  if (max_extrapolation > 0.0) {
+    RCLCPP_INFO(
+      get_logger(), "TF future extrapolation up to %.3f s (twist window %.3f s)",
+      max_extrapolation, RTTFBuffer::getInstance()->get_extrapolation_window().count() * 1e-9);
+  }
   RCLCPP_INFO(
     get_logger(),
     "EasyNav configured with TFInfo: prefix='%s', map='%s', odom='%s', robot='%s', "
@@ -204,6 +223,31 @@ SystemNode::check_system_parameters()
   check(
     "robot_geometry.inscribed_radius", value("robot_geometry.inscribed_radius") >= 0.0, ">= 0");
   check("robot_geometry.height", value("robot_geometry.height") >= 0.0, ">= 0");
+  const auto footprint = get_parameter("robot_geometry.footprint").as_double_array();
+  const bool finite = std::all_of(
+    footprint.begin(), footprint.end(), [](double v) {return std::isfinite(v);});
+  if (!finite || footprint.size() % 2 != 0 || (!footprint.empty() && footprint.size() < 6)) {
+    errors.push_back(
+      "robot_geometry.footprint (" + std::to_string(footprint.size()) +
+      " values: empty, or x, y of 3 or more vertices)");
+  } else if (!footprint.empty()) {
+    std::vector<FootprintPoint> polygon;
+    for (size_t i = 0; i + 1 < footprint.size(); i += 2) {
+      polygon.push_back({footprint[i], footprint[i + 1]});
+    }
+    // A smaller radius may be on purpose (planning margins), but whatever uses it may let
+    // the corners touch: the footprint itself is exact.
+    const double radius = value("robot_geometry.radius");
+    const auto & overrides = get_node_parameters_interface()->get_parameter_overrides();
+    const bool radius_given = overrides.count("robot_geometry.radius") > 0 ||
+      radius != RobotGeometry{}.radius;
+    if (radius_given && radius < footprint_radius(polygon) - 1e-9) {
+      RCLCPP_WARN(
+        get_logger(), "robot_geometry.radius = %.3f does not contain robot_geometry.footprint "
+        "(%.3f): what uses the radius may let its corners touch obstacles", radius,
+        footprint_radius(polygon));
+    }
+  }
 
   for (const auto & error : errors) {
     RCLCPP_ERROR(get_logger(), "Invalid parameter: %s", error.c_str());
@@ -300,6 +344,8 @@ SystemNode::on_activate(const rclcpp_lifecycle::State & state)
     safety_.on_activate();
     active_ = true;
   }
+  activated_at_ = std::chrono::steady_clock::now();
+  next_clock_check_ = activated_at_ + kClockCheckPeriod;
 
   return CallbackReturnT::SUCCESS;
 }
@@ -366,14 +412,29 @@ SystemNode::configure_robot_geometry()
       configured.insert(field);
     }
   }
-  if (configured.count("inscribed_radius") == 0) {
+  const auto footprint = get_parameter("robot_geometry.footprint").as_double_array();
+  for (size_t i = 0; i + 1 < footprint.size(); i += 2) {
+    geometry.footprint.push_back({footprint[i], footprint[i + 1]});
+  }
+  if (!geometry.footprint.empty()) {
+    configured.insert("footprint");
+    // The radii follow from the footprint, unless given.
+    if (configured.count("radius") == 0) {
+      geometry.radius = footprint_radius(geometry.footprint);
+    }
+    if (configured.count("inscribed_radius") == 0) {
+      geometry.inscribed_radius = footprint_inscribed_radius(geometry.footprint);
+    }
+  } else if (configured.count("inscribed_radius") == 0) {
     geometry.inscribed_radius = geometry.radius;  // A round robot, unless told otherwise
   }
 
   RobotGeometryRegistry::getInstance()->set_geometry(geometry, configured);
   RCLCPP_INFO(
-    get_logger(), "Robot geometry: radius=%.3f, inscribed_radius=%.3f, height=%.3f",
-    geometry.radius, geometry.inscribed_radius, geometry.height);
+    get_logger(), "Robot geometry: radius=%.3f, inscribed_radius=%.3f, height=%.3f, %s",
+    geometry.radius, geometry.inscribed_radius, geometry.height,
+    geometry.footprint.empty() ? "round" :
+    (std::to_string(geometry.footprint.size()) + "-vertex footprint").c_str());
 }
 
 void
@@ -690,15 +751,19 @@ SystemNode::system_cycle()
 
   RCLCPP_DEBUG(get_logger(), "SystemNode::system_cycle\n%s", nav_state_->debug_string().c_str());
 
+  check_clocks();
+
   sensors_node_->cycle(nav_state_);
   localizer_node_->cycle(nav_state_);
   maps_manager_node_->cycle(nav_state_);
   goal_manager_->update(*nav_state_);
 
-  rclcpp::Time planner_ts = planner_node_->get_last_execution_ts();
-  rclcpp::Time goals_ts(goal_manager_->get_goals().header.stamp, planner_ts.get_clock_type());
+  // New goals force a plan; their stamps come from the client's clock, so they are not used
+  const uint64_t goals_revision = goal_manager_->get_goals_revision();
+  const bool new_goals = goals_revision != planned_goals_revision_;
+  planned_goals_revision_ = goals_revision;
 
-  planner_node_->cycle(nav_state_, planner_ts < goals_ts);
+  planner_node_->cycle(nav_state_, new_goals);
 
   // Last: the recovery system diagnoses what the cycle above just produced.
   recovery_node_->cycle(nav_state_);
@@ -707,6 +772,36 @@ SystemNode::system_cycle()
     std_msgs::msg::String msg;
     msg.data = nav_state_->debug_string();
     navstate_pub_->publish(msg);
+  }
+}
+
+std::vector<std::string>
+SystemNode::get_nodes_without_clock()
+{
+  std::vector<std::string> names;
+  for (const auto & [name, node] : get_all_nodes()) {
+    const auto clock = node->get_clock();
+    if (clock->ros_time_is_active() && clock->now().nanoseconds() == 0) {
+      names.push_back(name);
+    }
+  }
+  return names;
+}
+
+void
+SystemNode::check_clocks()
+{
+  // Wall time: a node without /clock has no ROS time to tell when to warn
+  const auto now = std::chrono::steady_clock::now();
+  if (now < next_clock_check_) {return;}
+  next_clock_check_ = now + kClockCheckPeriod;
+
+  const auto since = std::chrono::duration_cast<std::chrono::seconds>(now - activated_at_);
+  for (const auto & name : get_nodes_without_clock()) {
+    RCLCPP_WARN(
+      get_logger(), "[%s] use_sim_time is true and its ROS clock is still at 0, %d s after "
+      "activation: no /clock reaches it, so its components do not run",
+      name.c_str(), static_cast<int>(since.count()));
   }
 }
 

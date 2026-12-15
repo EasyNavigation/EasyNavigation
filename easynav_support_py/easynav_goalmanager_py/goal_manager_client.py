@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-
 from __future__ import annotations
 
 from enum import Enum
@@ -250,6 +249,10 @@ class GoalManagerClient:
             match self.state:
                 case ClientState.SENT_GOAL:
                     match msg.type:
+                        case NavigationControl.FEEDBACK:
+                            self.node.get_logger().debug(
+                                'Getting navigation feedback while waiting for acceptance')
+                            self.last_feedback = msg
                         case NavigationControl.ACCEPT:
                             self.node.get_logger().debug('Goal accepted. Navigating')
                             self.state = ClientState.ACCEPTED_AND_NAVIGATING
