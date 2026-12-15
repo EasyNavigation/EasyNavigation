@@ -1,5 +1,6 @@
 // Copyright 2025 Intelligent Robotics Lab
 //
+// This file is part of the project Easy Navigation (EasyNav in short)
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -81,6 +82,11 @@ GoalManagerClient::control_callback(easynav_interfaces::msg::NavigationControl::
       break;
     case State::SENT_GOAL:
       switch (msg->type) {
+        case easynav_interfaces::msg::NavigationControl::FEEDBACK:
+          RCLCPP_DEBUG(node_->get_logger(),
+          "Getting navigation feedback while waiting for acceptance");
+          last_feedback_ = *msg;
+          break;
         case easynav_interfaces::msg::NavigationControl::ACCEPT:
           RCLCPP_DEBUG(node_->get_logger(), "Goal accepted. Navigating");
           state_ = State::ACCEPTED_AND_NAVIGATING;

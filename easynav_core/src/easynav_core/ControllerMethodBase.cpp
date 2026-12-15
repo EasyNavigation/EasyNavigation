@@ -1,5 +1,6 @@
 // Copyright 2025 Intelligent Robotics Lab
 //
+// This file is part of the project Easy Navigation (EasyNav in short)
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
@@ -69,6 +70,11 @@ ControllerMethodBase::get_robot_limits(const LegacyRobotLimitNames & legacy)
   apply(legacy.max_angular_decel, "max_angular_decel", limits.max_angular_decel);
 
   if (provider) {
+    // A deprecated linear limit applies to the lateral one too, unless that is configured.
+    default_lateral_limits(
+      limits, [provider](const std::string & field) {
+        return provider->is_robot_limit_configured(field);
+      });
     provider->set_robot_limits(limits);  // What the smoother enforces too.
   }
   return limits;
