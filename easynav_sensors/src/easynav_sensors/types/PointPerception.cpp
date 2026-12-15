@@ -112,7 +112,10 @@ void PointPerceptionHandler::on_initialize()
       [this, clock_type](const sensor_msgs::msg::PointCloud2::SharedPtr msg)
       {
         pcl::PointCloud<pcl::PointXYZ> pending_cloud;
-        pcl::fromROSMsg(*msg, pending_cloud);
+        // An empty cloud (nothing seen) is a valid perception: pcl::fromROSMsg aborts on it.
+        if (static_cast<uint64_t>(msg->width) * msg->height > 0 && !msg->data.empty()) {
+          pcl::fromROSMsg(*msg, pending_cloud);
+        }
         perception_data_->set_pending_cloud(
           std::move(pending_cloud),
           std::string(msg->header.frame_id),
@@ -207,6 +210,7 @@ PointPerceptionsOpsView::PointPerceptionsOpsView(const PointPerceptions & percep
   indices_.resize(n);
   tf_transforms_.resize(n);
   tf_valid_.assign(n, false);
+  tf_failed_.assign(n, false);
 
   for (std::size_t i = 0; i < n; ++i) {
     auto & pptr = perceptions_[i];
@@ -229,6 +233,7 @@ PointPerceptionsOpsView::PointPerceptionsOpsView(const PointPerception & percept
   indices_.resize(n);
   tf_transforms_.resize(n);
   tf_valid_.assign(n, false);
+  tf_failed_.assign(n, false);
 
   auto & pptr = owned_->front();
   if (pptr && pptr->valid && !pptr->data.empty()) {
@@ -246,6 +251,7 @@ PointPerceptionsOpsView::PointPerceptionsOpsView(PointPerceptions && perceptions
   indices_.resize(n);
   tf_transforms_.resize(n);
   tf_valid_.assign(n, false);
+  tf_failed_.assign(n, false);
 
   for (std::size_t i = 0; i < n; ++i) {
     auto & pptr = perceptions_[i];
@@ -313,8 +319,10 @@ PointPerceptionsOpsView::filter(
     const auto & pptr = perceptions_[i];
     auto & idx_list = indices_[i].indices;
 
-    if (!pptr || !pptr->valid || pptr->data.empty() || idx_list.empty()) {
-      idx_list.clear();
+    if (!pptr || !pptr->valid || pptr->data.empty() || idx_list.empty() ||
+      (has_tf_array && tf_failed_[i]))
+    {
+      idx_list.clear();  // Without its transform the bounds cannot be checked: left out
       continue;
     }
 
@@ -498,6 +506,9 @@ PointPerceptionsOpsView::as_points() const
     if (!pptr || !pptr->valid || pptr->data.empty() || idx_list.empty()) {
       continue;
     }
+    if (has_tf_array && tf_failed_[i]) {
+      continue;  // Its points are not in the target frame
+    }
 
     const auto & cloud = pptr->data;
     const bool apply_tf = has_tf_array && tf_valid_[i];
@@ -605,6 +616,7 @@ PointPerceptionsOpsView::fuse(
   if (tf_valid_.size() != n) {
     tf_valid_.assign(n, false);
   }
+  tf_failed_.assign(n, false);
 
   auto tf_buffer = easynav::RTTFBuffer::getInstance();
 
@@ -628,35 +640,11 @@ PointPerceptionsOpsView::fuse(
     }
 
     try {
-      bool used_fallback_latest_tf = false;
       const auto query_time = exact_time ? tf2_ros::fromMsg(pptr->stamp) : tf2::TimePointZero;
+      // RTTFBuffer extrapolates a stamp slightly ahead of the latest TF; beyond that, drop it.
+      const auto tf_msg = tf_buffer->lookupTransform(target_frame_, pptr->frame_id, query_time);
 
-      geometry_msgs::msg::TransformStamped tf_msg;
-      try {
-        tf_msg = tf_buffer->lookupTransform(
-          target_frame_, pptr->frame_id,
-          query_time);
-      } catch (const tf2::TransformException & ex) {
-        // Common in RT loops: exact-time request is a few ms ahead of the latest TF.
-        // Fall back to latest TF rather than dropping the perception.
-        if (exact_time) {
-          const std::string what = ex.what();
-          if (what.find("extrapolation") != std::string::npos &&
-            what.find("future") != std::string::npos)
-          {
-            tf_msg = tf_buffer->lookupTransform(
-              target_frame_, pptr->frame_id,
-              tf2::TimePointZero);
-            used_fallback_latest_tf = true;
-          } else {
-            throw;
-          }
-        } else {
-          throw;
-        }
-      }
-
-      if (exact_time && !used_fallback_latest_tf) {
+      if (exact_time) {
         update_latest_stamp(pptr->stamp);
       } else {
         update_latest_stamp(rclcpp::Time(tf_msg.header.stamp, pptr->stamp.get_clock_type()));
@@ -685,6 +673,7 @@ PointPerceptionsOpsView::fuse(
           logger, steady_clock, 2000, "TF lookup failed in fuse(): %s", ex.what());
       }
       tf_valid_[i] = false;
+      tf_failed_[i] = true;
     }
   }
 
@@ -721,6 +710,7 @@ PointPerceptionsOpsView::add(
 
   tf_transforms_.push_back(tf2::Transform::getIdentity());
   tf_valid_.push_back(false);
+  tf_failed_.push_back(false);
 
   return *this;
 }
