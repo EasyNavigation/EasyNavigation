@@ -20,6 +20,8 @@
 
 #include <chrono>
 #include <cmath>
+#include <cstdint>
+#include <limits>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -27,6 +29,7 @@
 
 #include "gtest/gtest.h"
 
+#include "geometry_msgs/msg/transform_stamped.hpp"
 #include "nav_msgs/msg/odometry.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
@@ -35,6 +38,9 @@
 #include "sensor_msgs/msg/nav_sat_fix.hpp"
 #include "vision_msgs/msg/detection3_d_array.hpp"
 
+#include "easynav_common/RobotGeometry.hpp"
+#include "easynav_common/RTTFBuffer.hpp"
+#include "easynav_common/testing/LogCapture.hpp"
 #include "easynav_common/types/NavState.hpp"
 #include "easynav_sensors/types/DetectionsPerception.hpp"
 #include "easynav_sensors/types/GNSSPerception.hpp"
@@ -63,6 +69,7 @@ protected:
 
   void TearDown() override
   {
+    easynav::RobotGeometryRegistry::getInstance()->set_geometry(easynav::RobotGeometry{});
     exe_.reset();
     publisher_node_.reset();
     node_.reset();
@@ -86,7 +93,7 @@ protected:
 
   // Publishes \p msg on "/<sensor>" and lets the handler receive it.
   template<typename MsgT>
-  void send(const std::string & sensor, MsgT msg)
+  void send(const std::string & sensor, MsgT msg, const std::string & frame = "sensor_frame")
   {
     auto pub = publisher_node_->create_publisher<MsgT>("/" + sensor, rclcpp::QoS(1));
     const auto start = std::chrono::steady_clock::now();
@@ -95,7 +102,7 @@ protected:
       rclcpp::sleep_for(10ms);
     }
     ASSERT_GT(pub->get_subscription_count(), 0u);
-    msg.header.frame_id = "sensor_frame";
+    msg.header.frame_id = frame;
     msg.header.stamp = rclcpp::Time(5, 0);
     pub->publish(msg);
     const auto end = std::chrono::steady_clock::now() + 100ms;
@@ -396,4 +403,134 @@ TEST_F(PerceptionHandlersTest, CollapsingFixesTheGivenAxes)
   EXPECT_FLOAT_EQ(flat_points[0].x, 5.0f);
   EXPECT_FLOAT_EQ(flat_points[0].y, 6.0f);
   EXPECT_FLOAT_EQ(flat_points[0].z, 3.0f);
+}
+
+// ─── Cropping the robot ─────────────────────────────────────────────────────────────────────
+
+class CropRobotTest : public PerceptionHandlersTest
+{
+protected:
+  // A legged robot, 0.70 x 0.31 x 0.5 m, with a lidar ("lidar") on its back 0.45 m over the
+  // robot frame. What a handler of a lidar with \p extra parameters keeps of a cloud of
+  // \p points in \p frame.
+  pcl::PointCloud<pcl::PointXYZ> seen_by_the_lidar(
+    std::vector<rclcpp::Parameter> extra, const std::vector<pcl::PointXYZ> & points,
+    const std::string & frame = "lidar")
+  {
+    easynav::RobotGeometryRegistry::getInstance()->set_geometry(
+      easynav::RobotGeometry(0.41, 0.155, 0.5, {{0.37, 0.155}, {0.37, -0.155}, {-0.33, -0.155},
+        {-0.33, 0.155}}));
+    easynav::TFInfo tf_info;
+    tf_info.robot_frame = "base_link";
+    easynav::RTTFBuffer::getInstance()->set_tf_info(tf_info);
+    geometry_msgs::msg::TransformStamped mount;
+    mount.header.frame_id = "base_link";
+    mount.child_frame_id = "lidar";
+    mount.transform.translation.z = 0.45;
+    mount.transform.rotation.w = 1.0;
+    easynav::RTTFBuffer::getInstance()->setTransform(mount, "test", true);
+
+    auto handler = make_handler<easynav::PointPerceptionHandler>(
+      "lidar", "sensor_msgs/msg/PointCloud2", extra);
+    pcl::PointCloud<pcl::PointXYZ> cloud;
+    for (const auto & p : points) {
+      cloud.points.push_back(p);
+    }
+    cloud.width = static_cast<std::uint32_t>(points.size());
+    cloud.height = 1;
+    send("lidar", easynav::points_to_rosmsg(cloud), frame);
+    return std::dynamic_pointer_cast<easynav::PointPerception>(handler->get_perception())->data;
+  }
+
+  // Which of \p cloud the handler left out (NaN).
+  static std::vector<bool> left_out(const pcl::PointCloud<pcl::PointXYZ> & cloud)
+  {
+    std::vector<bool> out;
+    for (const auto & p : cloud.points) {
+      out.push_back(std::isnan(p.x) && std::isnan(p.y) && std::isnan(p.z));
+    }
+    return out;
+  }
+};
+
+// The points of the lidar and what they are over the robot frame: its back (0.40 m), a leg by
+// its front (0.03 m ahead of it), the floor 0.13 m ahead of it, a wall 2 m away, and what is
+// over the robot (0.75 m).
+const std::vector<pcl::PointXYZ> kAroundTheRobot {
+  {0.1f, 0.0f, -0.05f}, {0.40f, 0.0f, -0.40f}, {0.50f, 0.0f, -0.40f}, {2.0f, 0.0f, -0.2f},
+  {0.0f, 0.0f, 0.30f}};
+
+TEST_F(CropRobotTest, ASensorThatCropsTheRobotLeavesOutWhatIsOnIt)
+{
+  const auto cloud = seen_by_the_lidar({{"lidar.crop_robot", true}}, kAroundTheRobot);
+  // Left out, not removed: the cloud keeps its order
+  ASSERT_EQ(cloud.size(), kAroundTheRobot.size());
+  EXPECT_EQ(left_out(cloud), (std::vector<bool>{true, true, false, false, false}));
+  EXPECT_FLOAT_EQ(cloud.points[3].x, 2.0f) << "what is kept is as it came";
+}
+
+TEST_F(CropRobotTest, TheCropMarginWidensWhatIsTheRobot)
+{
+  // 0.15 m: the floor 0.13 m ahead of it is the robot too; over it, up to 0.65 m
+  const auto cloud = seen_by_the_lidar(
+    {{"lidar.crop_robot", true}, {"lidar.crop_margin", 0.15}}, kAroundTheRobot);
+  EXPECT_EQ(left_out(cloud), (std::vector<bool>{true, true, true, false, false}));
+}
+
+TEST_F(CropRobotTest, WithoutAFootprintTheRobotIsItsCircle)
+{
+  easynav::RobotGeometryRegistry::getInstance()->set_geometry(
+    easynav::RobotGeometry(0.2, 0.2, 0.5));
+  auto handler = make_handler<easynav::PointPerceptionHandler>(
+    "round", "sensor_msgs/msg/PointCloud2", {{"round.crop_robot", true}});
+  pcl::PointCloud<pcl::PointXYZ> cloud;
+  // Within 0.25 m of its centre, and not over 0.55 m: the robot
+  for (const auto & p : {pcl::PointXYZ(0.24f, 0.0f, 0.1f), pcl::PointXYZ(0.0f, -0.26f, 0.1f),
+      pcl::PointXYZ(0.1f, 0.1f, 0.6f)})
+  {
+    cloud.points.push_back(p);
+  }
+  cloud.width = 3;
+  cloud.height = 1;
+  easynav::TFInfo tf_info;
+  tf_info.robot_frame = "base_link";
+  easynav::RTTFBuffer::getInstance()->set_tf_info(tf_info);
+  send("round", easynav::points_to_rosmsg(cloud), "base_link");
+  const auto & seen =
+    std::dynamic_pointer_cast<easynav::PointPerception>(handler->get_perception())->data;
+  EXPECT_EQ(left_out(seen), (std::vector<bool>{true, false, false}));
+}
+
+TEST_F(CropRobotTest, ASensorThatDoesNotCropTheRobotKeepsEverything)
+{
+  const auto cloud = seen_by_the_lidar({}, kAroundTheRobot);
+  EXPECT_EQ(left_out(cloud), (std::vector<bool>(kAroundTheRobot.size(), false)));
+}
+
+TEST_F(CropRobotTest, WithoutWhereTheRobotIsNothingIsCroppedAndItIsSaid)
+{
+  easynav::testing::LogCapture log;
+  const auto cloud =
+    seen_by_the_lidar({{"lidar.crop_robot", true}}, kAroundTheRobot, "unknown_lidar");
+  EXPECT_EQ(left_out(cloud), (std::vector<bool>(kAroundTheRobot.size(), false)));
+  EXPECT_EQ(log.count({"the robot cannot be cropped"}), 1u);
+}
+
+TEST_F(CropRobotTest, ACropMarginThatIsNotADistanceIsRefused)
+{
+  int i = 0;
+  for (const double margin : {-0.1, std::nan(""), std::numeric_limits<double>::infinity()}) {
+    const std::string sensor = "lidar" + std::to_string(i++);
+    EXPECT_THROW(
+      make_handler<easynav::PointPerceptionHandler>(
+        sensor, "sensor_msgs/msg/PointCloud2", {{sensor + ".crop_margin", margin}}),
+      std::runtime_error) << margin;
+  }
+}
+
+TEST_F(CropRobotTest, ByDefaultItDoesNotCropAndItsMarginIsFiveCentimetres)
+{
+  make_handler<easynav::PointPerceptionHandler>("lidar", "sensor_msgs/msg/PointCloud2");
+  EXPECT_FALSE(node_->get_parameter("lidar.crop_robot").as_bool());
+  EXPECT_DOUBLE_EQ(node_->get_parameter("lidar.crop_margin").as_double(), 0.05);
 }

@@ -46,6 +46,7 @@
 #include "easynav_sensors/types/Perceptions.hpp"
 #include "easynav_common/CircularBuffer.hpp"
 #include "easynav_common/RTTFBuffer.hpp"
+#include "easynav_common/types/RobotGeometry.hpp"
 
 namespace std
 {
@@ -332,6 +333,10 @@ protected:
 ///
 /// Supports both \c sensor_msgs::msg::LaserScan and \c sensor_msgs::msg::PointCloud2, converting
 /// incoming messages into \ref PointPerception instances.
+///
+/// Parameters ("<sensor>."): "topic", "type", "crop_robot" (false: if true, the points on the
+/// robot itself, by robot_geometry, are set to NaN as they arrive) and "crop_margin" (0.05 m
+/// around the robot's footprint and over its top that is still the robot; finite, >= 0).
 class PointPerceptionHandler : public PerceptionHandler
 {
 public:
@@ -353,8 +358,22 @@ public:
   std::shared_ptr<PerceptionBase> get_perception() const override {return perception_data_;}
 
 private:
+  /// \brief Leaves out (NaN) the points of \p cloud (in \p frame) on the robot itself: within
+  /// crop_margin_ of its footprint (polygon, or circle), and not above its top plus crop_margin_.
+  void crop_robot(pcl::PointCloud<pcl::PointXYZ> & cloud, const std::string & frame);
+
   /// \brief pointer to the perception data
   std::shared_ptr<PointPerception> perception_data_ {nullptr};
+
+  /// \brief "<sensor>.crop_robot": its points on the robot itself are left out as they arrive.
+  bool crop_robot_ {false};
+
+  /// \brief "<sensor>.crop_margin": around the robot and over its top, what is still the
+  /// robot (sensor noise, the sensor's own mount) (m).
+  double crop_margin_ {0.05};
+
+  /// \brief The robot's shape (robot_geometry), when it crops the robot.
+  RobotGeometry geometry_;
 
   /// \brief pointer to the subscription object
   rclcpp::SubscriptionBase::SharedPtr perception_sub_;
