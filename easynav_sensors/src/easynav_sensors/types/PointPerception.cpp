@@ -16,6 +16,8 @@
 #include <cxxabi.h>
 
 #include <cmath>
+#include <limits>
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include <optional>
@@ -33,6 +35,7 @@
 #include "rclcpp/time.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 #include "easynav_common/Parameters.hpp"
+#include "easynav_common/RobotGeometry.hpp"
 #include "easynav_sensors/types/PointPerception.hpp"
 #include "easynav_common/RTTFBuffer.hpp"
 
@@ -100,6 +103,19 @@ void PointPerceptionHandler::on_initialize()
   node->get_parameter(get_sensor_name() + ".topic", topic);
   node->get_parameter(get_sensor_name() + ".type", msg_type);
 
+  // Its points on the robot itself, left out as they arrive
+  easynav::declare_parameter_if_absent(*node, get_sensor_name() + ".crop_robot", crop_robot_);
+  easynav::declare_parameter_if_absent(*node, get_sensor_name() + ".crop_margin", crop_margin_);
+  node->get_parameter(get_sensor_name() + ".crop_robot", crop_robot_);
+  node->get_parameter(get_sensor_name() + ".crop_margin", crop_margin_);
+  if (!std::isfinite(crop_margin_) || crop_margin_ < 0.0) {
+    throw std::runtime_error(
+            "Sensor [" + get_sensor_name() + "]: 'crop_margin' must be finite and >= 0");
+  }
+  if (crop_robot_) {
+    geometry_ = easynav::get_robot_geometry(*node);
+  }
+
   // Setup subscription
   auto options = rclcpp::SubscriptionOptions();
   options.callback_group = get_realtime_cbg();
@@ -116,6 +132,9 @@ void PointPerceptionHandler::on_initialize()
         if (static_cast<uint64_t>(msg->width) * msg->height > 0 && !msg->data.empty()) {
           pcl::fromROSMsg(*msg, pending_cloud);
         }
+        if (crop_robot_) {
+          crop_robot(pending_cloud, msg->header.frame_id);
+        }
         perception_data_->set_pending_cloud(
           std::move(pending_cloud),
           std::string(msg->header.frame_id),
@@ -130,6 +149,9 @@ void PointPerceptionHandler::on_initialize()
       {
         pcl::PointCloud<pcl::PointXYZ> pending_cloud;
         convert(*msg, pending_cloud);
+        if (crop_robot_) {
+          crop_robot(pending_cloud, msg->header.frame_id);
+        }
         perception_data_->set_pending_cloud(
           std::move(pending_cloud),
           std::string(msg->header.frame_id),
@@ -140,6 +162,50 @@ void PointPerceptionHandler::on_initialize()
   } else {
     throw std::runtime_error(
             "Unsupported message type for PointPerceptionHandler [" + msg_type + "]");
+  }
+}
+
+void PointPerceptionHandler::crop_robot(
+  pcl::PointCloud<pcl::PointXYZ> & cloud, const std::string & frame)
+{
+  // Where the robot is now: what is between the sensor and the robot moves little
+  const auto robot_frame = RTTFBuffer::getInstance()->get_tf_info().robot_frame;
+  tf2::Transform to_robot;
+  to_robot.setIdentity();
+  if (frame != robot_frame) {
+    try {
+      const auto tf_msg =
+        RTTFBuffer::getInstance()->lookupTransform(robot_frame, frame, tf2::TimePointZero);
+      tf2::fromMsg(tf_msg.transform, to_robot);
+    } catch (const tf2::TransformException & ex) {
+      static rclcpp::Clock steady_clock(RCL_STEADY_TIME);
+      RCLCPP_WARN_THROTTLE(
+        get_node()->get_logger(), steady_clock, 2000,
+        "Sensor [%s]: the robot cannot be cropped, no transform from [%s] to the robot: %s",
+        get_sensor_name().c_str(), frame.c_str(), ex.what());
+      return;
+    }
+  }
+
+  const double top = geometry_.height + crop_margin_;
+  const auto & footprint = geometry_.footprint;
+  const bool polygon = footprint.size() >= 3;
+  const double reach = geometry_.radius + crop_margin_;
+  for (auto & p : cloud.points) {
+    if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z)) {
+      continue;
+    }
+    const tf2::Vector3 q = to_robot * tf2::Vector3(p.x, p.y, p.z);
+    if (q.z() > top) {
+      continue;
+    }
+    const bool on_robot = polygon ?
+      footprint_contains(footprint, q.x(), q.y()) ||
+      footprint_border_distance(footprint, q.x(), q.y()) <= crop_margin_ :
+      std::hypot(q.x(), q.y()) <= reach;
+    if (on_robot) {
+      p.x = p.y = p.z = std::numeric_limits<float>::quiet_NaN();
+    }
   }
 }
 
